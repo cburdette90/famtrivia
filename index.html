@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Family Trivia</title>
-<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, or 90s and 2000s country, then answer questions in very large type. It can also run as a race on phones: the TV shows a code, everyone joins and plays the same questions, and a leaderboard shows who won. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
+<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, or 90s and 2000s country, then answer questions in very large type. It can also run as a race on phones: one screen shows a code, everyone joins and plays the same questions, and a leaderboard shows who won. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f3d47">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -216,6 +216,9 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #who span{background:var(--cream);color:var(--ink);font-weight:700;border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*2);height:max-content}
 #who em{font-style:normal}
 #lobby .two,#track .two{grid-column:1/-1}
+#lobby .go{font-size:calc(var(--u)*3)}
+#meform{display:flex;gap:calc(var(--u)*1);align-items:center;margin-left:auto}
+#mename{font:700 calc(var(--u)*2.2)/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;width:calc(var(--u)*17);padding:calc(var(--u)*.8) calc(var(--u)*1.2);border:0;border-radius:calc(var(--u)*1);background:var(--cream);color:var(--ink)}
 #track .two{justify-content:flex-end}
 .go:disabled{opacity:.45;cursor:default}
 #track,#board{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*3)}
@@ -238,11 +241,11 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #board:has(.c2) .rk,#board:has(.c3) .rk{min-height:0}
 #wait{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4);align-items:flex-start}
 #wait h2{font-size:calc(var(--u)*7)}#wait p{font-size:calc(var(--u)*3)}
-@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qr{justify-self:start}#track,#board{height:auto}#lanes,#ranks{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
+@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qr{justify-self:start}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board{height:auto}#lanes,#ranks{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
 </style>
 <section id="join" hidden><form id="joinform">
   <h2>Join the game</h2>
-  <label>Code on the TV<input id="jcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
+  <label>Game code<input id="jcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
   <label>Your name<input id="jname" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
   <p id="jmsg" aria-live="polite"></p>
   <div class="two"><button class="go">I'm in</button><button class="quiet" type="button" id="jback">Back</button></div>
@@ -251,7 +254,8 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
   <div class="info"><p id="lobcat"></p><div class="num" id="code"></div><p id="how"></p></div>
   <div id="qr"></div>
   <div id="who" aria-live="polite"></div>
-  <div class="two"><button class="go" id="race">Start</button><button class="quiet" id="lobback">Change category</button></div>
+  <div class="two"><button class="go" id="race">Start</button><button class="quiet" id="lobback">Change category</button>
+    <form id="meform"><input id="mename" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="quiet" id="mebtn">I'm playing too</button></form></div>
 </section>
 <section id="track" hidden>
   <h2 id="trackh"></h2><div id="lanes"></div>
@@ -273,7 +277,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/country.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="party.js"></script>
+<script src="party.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -305,7 +309,7 @@ const GLOW = ["#ffd34d", "#ff7a6b", "#8fe39a", "#86d8ff"];
 
 // ---------- saved stuff (which questions you've seen, round size, round in progress) ----------
 const KEY = "famtrivia-v1";
-let mem = { seen: {}, size: 10, mode: "tv", round: null, room: null, join: null };
+let mem = { seen: {}, size: 10, mode: matchMedia("(max-width: 600px)").matches ? "phones" : "tv", round: null, room: null, join: null };
 try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
 
@@ -346,7 +350,7 @@ function home() { Party.close(); $("joke").textContent = JOKE; mem.round = null;
 
 function cats() {
   mem.round = null; save(); paint("mix"); show("cats");
-  $("modes").innerHTML = [["tv", "Play on the TV"], ["phones", "Race on phones"]].map(([m, l]) => `<button class="quiet ${mem.mode === m ? "on" : ""}" data-m="${m}" aria-pressed="${mem.mode === m}">${l}</button>`).join("");
+  $("modes").innerHTML = [["tv", "Play on this screen"], ["phones", "Race on phones"]].map(([m, l]) => `<button class="quiet ${mem.mode === m ? "on" : ""}" data-m="${m}" aria-pressed="${mem.mode === m}">${l}</button>`).join("");
   $("sizes").innerHTML = [[5, "5"], [10, "10"], [20, "20"], [60, "60"]].map(([n, l]) => `<button class="quiet ${mem.size === n ? "on" : ""}" data-n="${n}" aria-pressed="${mem.size === n}">${l}</button>`).join("");
 }
 

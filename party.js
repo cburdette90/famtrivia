@@ -1,5 +1,6 @@
-// Phone mode. The TV (host) makes a 4 digit code, phones join with it, everybody gets the same
-// questions, and the TV shows who won. Phones talk straight to the TV's browser using PeerJS.
+// Phone mode. The host (a TV, a laptop, or somebody's phone) makes a 4 digit code, phones join with it, everybody gets the same
+// questions, and every screen shows who won. Phones talk straight to the host's browser using PeerJS.
+// The host can play too. Its player is room.me, and it skips the network.
 // Each phone sends its whole status every couple of seconds, so a phone that naps just catches up.
 const Party = (() => {
   const $ = id => document.getElementById(id);
@@ -12,22 +13,40 @@ const Party = (() => {
   const rank = ps => ps.slice().sort((a, b) => b.score - a.score || a.ms - b.ms);
   const names = ps => ps.map(p => p.name).join(", ");
 
-  // ================= TV side =================
+  // ================= host side =================
   const conns = new Map();                  // player id -> connection
   let onStage = false, opened = false, status = "";
   const room = () => app.mem.room;
   const players = () => Object.values(room().players);
   const state = () => { const r = room(); return { phase: r.phase, gid: r.gid, cat: r.cat, n: r.keys.length, keys: r.phase === "play" ? r.keys : [], players: players() }; };
   const tell = () => { const s = state(); conns.forEach(c => { if (c.open) c.send(s); }); };
+  const ME = "host", small = () => matchMedia("(max-width: 600px)").matches;
+  const myRound = () => { const r = room(), q = app.mem.round; return r && r.me && q && q.party === r.gid ? q : null; };
+  const playing = () => { const q = myRound(); return !!q && !q.over && room().phase === "play"; };
   const newCode = () => String(1000 + Math.floor(Math.random() * 9000));
 
   function open(cat, keys) {
     const m = app.mem; m.round = null;
-    if (!m.room) m.room = { code: newCode(), players: {} };
+    if (!m.room) { m.room = { code: newCode(), players: {} }; if (small() && m.name) addMe(m.name); }
     Object.assign(m.room, { t: Date.now(), gid: Date.now(), phase: "lobby", cat, keys });
     for (const p of players()) Object.assign(p, { done: 0, score: 0, ms: 0, over: false });
     app.save(); onStage = true; listen(); drawHost(); tell(); stayAwake();
   }
+
+  function freeName(name, id) {
+    const base = name; let k = 2;
+    while (players().some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) name = base + " " + k++;
+    return name;
+  }
+  function addMe(name) { const r = room(); r.me = true; r.players[ME] = { id: ME, name: freeName(name, ME), done: 0, score: 0, ms: 0, over: false }; }
+  function sitOut() { const r = room(); r.me = false; delete r.players[ME]; app.mem.round = null; }
+  // the host's own answers go straight onto the board
+  function sayHost() {
+    const r = room(), q = myRound(), p = r.players[ME]; if (!q || !p) return;
+    Object.assign(p, { done: q.res.length, score: q.res.filter(x => x === 1).length, ms: q.ms || 0, over: !!q.over });
+    finishIfDone(); app.save(); tell();
+  }
+  function finishIfDone() { const r = room(); if (r.phase === "play" && players().length && players().every(x => x.over)) { r.phase = "end"; return true; } return false; }
 
   function listen() {
     if (peer && !peer.destroyed) return;
@@ -58,8 +77,7 @@ const Party = (() => {
       conns.set(id, c);
       if (!p) {
         if (players().length >= 24) return;
-        let name = String(d.name || "").trim().slice(0, 12) || "Mystery guest", base = name, k = 2;
-        while (players().some(x => x.name.toLowerCase() === name.toLowerCase())) name = base + " " + k++;
+        const name = freeName(String(d.name || "").trim().slice(0, 12) || "Mystery guest", id);
         p = r.players[id] = { id, name, done: 0, score: 0, ms: 0, over: false }; changed = true;
       }
       if (d.gid === r.gid && r.phase === "play") {
@@ -67,11 +85,12 @@ const Party = (() => {
         if (done !== p.done || score !== p.score || over !== p.over) { Object.assign(p, { done, score, over, ms: clamp(d.ms, 0, 1e9) }); changed = true; }
       }
     }
-    if (r.phase === "play" && players().length && players().every(x => x.over)) r.phase = "end", changed = true;
+    if (finishIfDone()) changed = true;
     if (changed) { app.save(); tell(); if (onStage) drawHost(); } else if (c.open) c.send(state());
   }
 
   function drawHost() {
+    if (playing()) return;                  // don't interrupt the host's own questions
     const r = room(), { CATS, esc } = app, ps = players(); app.paint("mix");
     if (r.phase === "lobby") {
       app.show("lobby");
@@ -82,23 +101,26 @@ const Party = (() => {
       if (opened && window.qrcode && $("qr").dataset.c !== r.code) { const q = qrcode(0, "M"); q.addData(url + "#" + r.code); q.make(); $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 8 }); $("qr").dataset.c = r.code; }
       $("qr").hidden = !opened;
       $("who").innerHTML = ps.length ? ps.map(p => `<span>${esc(p.name)}</span>`).join("") : "<em>Nobody yet. Somebody go find Grandpa's glasses.</em>";
+      $("mename").hidden = !!r.me; if (!$("mename").value && app.mem.name) $("mename").value = app.mem.name;
+      $("mebtn").textContent = r.me ? "Sit this one out" : "I'm playing too";
       $("race").disabled = !ps.length; $("race").textContent = ps.length > 1 ? `Start with ${ps.length} players` : "Start";
     } else if (r.phase === "play") {
       app.show("track");
       const left = ps.filter(p => !p.over);
-      $("trackh").textContent = left.length === 1 && ps.length > 1 ? `Everybody's waiting on ${left[0].name}.` : "And they're off!";
+      const q = myRound();
+      $("trackh").textContent = q ? `You got ${q.res.filter(x => x === 1).length} of ${r.keys.length}. Keep a straight face.` : left.length === 1 && ps.length > 1 ? `Everybody's waiting on ${left[0].name}.` : "And they're off!";
       lanes($("lanes"), ps, p => `<div class="lane ${p.over ? "fin" : ""}"><b>${esc(p.name)}</b><div><i style="width:${p.done / r.keys.length * 100}%"></i></div><span>${p.over ? "Done!" : p.done + " of " + r.keys.length}</span></div>`);
-    } else board(ps, r.keys.length, null);
+    } else board(ps, r.keys.length, r.me ? ME : null, true);
   }
   const lanes = (el, ps, f) => { el.className = ps.length > 12 ? "c3" : ps.length > 5 ? "c2" : ""; el.style.setProperty("--rows", Math.ceil(ps.length / (ps.length > 12 ? 3 : ps.length > 5 ? 2 : 1)) || 1); el.innerHTML = ps.map(f).join(""); };
 
-  function board(list, n, mine) {
+  function board(list, n, mine, host) {
     const ps = rank(list), { esc } = app, [a, b] = ps, last = ps[ps.length - 1];
     app.paint("mix"); app.show("board");
     $("winner").textContent = a ? `${a.name} wins!` : "Nobody finished.";
     $("brag").textContent = !a ? "" : b && a.score === b.score ? `Tied with ${b.name}, but ${a.name} was faster.` : ps.length > 2 ? `Bragging rights till next Christmas. ${last.name} has dish duty.` : "Bragging rights till next Christmas.";
     lanes($("ranks"), ps, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.id === mine ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${p.score} of ${n}</span></div>`);
-    $("hostbtns").hidden = mine !== null; $("phonenote").hidden = mine === null;
+    $("hostbtns").hidden = !host; $("phonenote").hidden = host;
   }
 
   function close() {
@@ -119,7 +141,7 @@ const Party = (() => {
   function submit(e) {
     e.preventDefault();
     const code = $("jcode").value.replace(/\D/g, ""), name = $("jname").value.trim().slice(0, 12);
-    if (code.length !== 4) return void ($("jmsg").textContent = "The code is 4 numbers. It's on the TV.");
+    if (code.length !== 4) return void ($("jmsg").textContent = "The code is 4 numbers. Ask whoever started the game.");
     if (!name) return void ($("jmsg").textContent = "We need a name so we know who to make fun of.");
     const m = app.mem; m.name = name; m.round = null;
     m.join = { code, name, pid: Math.random().toString(36).slice(2) + Date.now().toString(36), t: Date.now(), ok: false };
@@ -142,7 +164,7 @@ const Party = (() => {
     me.on("open", () => { if (me === peer) call(); });
     me.on("error", e => {
       if (me !== peer || !join()) return;
-      if (e.type === "peer-unavailable") { if (!join().ok) fail("No game with that code. Check the TV and try again."); }
+      if (e.type === "peer-unavailable") { if (!join().ok) fail("No game with that code. Check it and try again."); }
       else if (!join().ok && e.type !== "webrtc") fail("Can't connect. Get on the house wifi and try again.");
     });
   }
@@ -152,11 +174,13 @@ const Party = (() => {
     if (!join()) return;
     if (conn && conn.open) say();
     const quiet = Date.now() - last;
+    if (join().ok && conn && !conn.open && Date.now() - dialed > 4000) dial();
     if (!join().ok && quiet > 15000) return fail("Couldn't get in. Get on the house wifi and try again.");
     if (quiet > 7000 && Date.now() - dialed > 7000) dial();
     if (lost !== quiet > 7000) { lost = quiet > 7000; shown = ""; if (got && !$("wait").hidden) wait(); }
   }
   function say() {
+    if (room()) return sayHost();
     const j = join(), r = app.mem.round; if (!j || !conn || !conn.open) return;
     const mine = r && r.party ? { gid: r.party, done: r.res.length, score: r.res.filter(x => x === 1).length, ms: r.ms || 0, over: !!r.over } : {};
     conn.send(Object.assign({ pid: j.pid, name: j.name }, mine));
@@ -175,7 +199,7 @@ const Party = (() => {
     if (d.phase === "play" && r && !r.over) return;
     if (d.phase !== "play" && r) { m.round = null; app.save(); }
     const key = JSON.stringify([got, lost]); if (key === shown) return; shown = key;
-    if (d.phase === "end") board(got.players, got.n, me); else wait();
+    if (d.phase === "end") board(got.players, got.n, me, false); else wait();
   }
   function wait() {
     const j = join(), r = app.mem.round; app.paint("mix"); app.show("wait");
@@ -186,12 +210,14 @@ const Party = (() => {
       $("waitp").textContent = slow.length ? `Keep a straight face. Still playing: ${names(slow)}.` : "Adding it all up...";
     } else {
       $("waith").textContent = `You're in, ${j.name}!`;
-      $("waitp").textContent = (others.length ? `Also here: ${names(others)}. ` : "") + "Watch the TV. It starts when Christopher says so.";
+      $("waitp").textContent = (others.length ? `Also here: ${names(others)}. ` : "") + "Hang tight. It starts when Christopher says so.";
     }
-    if (lost) $("waitp").textContent = "Lost the TV for a second. Hang on, trying again...";
+    if (lost) $("waitp").textContent = "Lost the game for a second. Hang on, trying again...";
   }
+  function done() { if (room()) { sayHost(); drawHost(); } else { shown = ""; say(); wait(); } }
   function leave(b) {
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; const t = b.textContent; b.textContent = "Sure?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = t; }, 3000); return; }
+    if (room()) { sitOut(); if (!players().length) { onStage = false; app.save(); return app.cats(); } finishIfDone(); app.save(); tell(); return drawHost(); }
     if (conn && conn.open) conn.send({ pid: join().pid, bye: 1 });
     stop(); app.mem.join = app.mem.round = null; app.save(); app.home();
   }
@@ -199,11 +225,22 @@ const Party = (() => {
   function setup(a) {
     app = a;
     $("joinform").onsubmit = submit; $("jback").onclick = () => app.home();
-    $("race").onclick = () => { const r = room(); r.phase = "play"; r.t = Date.now(); for (const k of r.keys) app.mem.seen[k] = (app.mem.seen[k] || 0) + 1; app.save(); tell(); drawHost(); };
+    $("race").onclick = () => { const r = room(); r.phase = "play"; r.t = Date.now(); if (!r.me) for (const k of r.keys) app.mem.seen[k] = (app.mem.seen[k] || 0) + 1; app.save(); tell(); if (r.me) app.startRound(r.cat, r.keys, r.gid); else drawHost(); };
+    $("meform").onsubmit = e => {
+      e.preventDefault(); const r = room(), name = $("mename").value.trim().slice(0, 12);
+      if (r.me) sitOut(); else if (!name) return $("mename").focus(); else { app.mem.name = name; addMe(name); $("mename").blur(); }
+      app.save(); tell(); drawHost();
+    };
     $("callit").onclick = () => { room().phase = "end"; app.save(); tell(); drawHost(); };
     $("rematch").onclick = $("lobback").onclick = () => { onStage = false; app.cats(); };
     $("alldone").onclick = () => app.home();
     $("waitleave").onclick = $("boardleave").onclick = e => leave(e.currentTarget);
+    // a host phone that was locked or in another app loses its hookup, so make a fresh one with the same code
+    let away = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (!room()) return; if (document.visibilityState !== "visible") { away = Date.now(); return; }
+      if (peer && (peer.disconnected || Date.now() - away > 10000)) { const old = peer; peer = null; conns.clear(); old.destroy(); listen(); if (onStage) drawHost(); }
+    });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !(room() || join())) return; stayAwake(); if (join()) { beat(); if (!conn || !conn.open) dial(); } });
     addEventListener("hashchange", () => { const c = linkCode(); if (c && !room()) form(c); });
   }
@@ -211,7 +248,7 @@ const Party = (() => {
   // after a refresh: get back in the game you were in
   function resume() {
     const m = app.mem, code = linkCode();
-    if (m.room && Date.now() - m.room.t < HOURS4) { onStage = true; listen(); drawHost(); stayAwake(); return true; }
+    if (m.room && Date.now() - m.room.t < HOURS4) { onStage = true; listen(); stayAwake(); if (playing()) return "round"; drawHost(); return true; }
     m.room = null;
     if (m.join && m.join.ok && Date.now() - m.join.t < HOURS4 && (!code || code === m.join.code)) {
       if (!(m.round && m.round.party && !m.round.over)) { got = null; wait(); }
@@ -220,5 +257,5 @@ const Party = (() => {
     m.join = null; if (code) { m.round = null; form(code); return true; }
     return false;
   }
-  return { setup, open, close, form, resume, leave, done: () => { shown = ""; say(); wait(); }, say: () => say() };
+  return { setup, open, close, form, resume, leave, done, say: () => say() };
 })();

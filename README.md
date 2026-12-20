@@ -17,9 +17,11 @@ Open it in Chrome, hit **Full screen** (or press `F`), and cast the tab or scree
 
 ## Racing on phones
 
-Pick **Race on phones**, then a category. The TV shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. When everyone's done, the TV and the phones show who won. Ties go to the faster player.
+Pick **Race on phones** (not **Play on this screen**), then a category. The screen shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. When everyone's done, every screen shows who won. Ties go to the faster player.
 
-Players don't need the password, just the code. Keep the TV browser open the whole time, since it's running the game. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
+No laptop? Start it from a phone instead. Tap **I'm playing too** and that phone runs the game and plays in it.
+
+Players don't need the password, just the code. Keep the browser that started the game open the whole time, since it's running it. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
 
 ## Password
 

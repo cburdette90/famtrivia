@@ -37,7 +37,7 @@ BANK.christmas = [
 ["What does George get to see?", ["The world if he'd never been born", "The North Pole", "His own birthday party", "What was in Potter's safe"], "Turns out he was a pretty big deal."],
 ["What kind of business does the Bailey family run?", ["A building and loan", "A bakery", "A hardware store", "A funeral home"], "Beats working for Potter."],
 ["How do George's friends save him at the end?", ["They all chip in money", "They call the police", "They sneak him out of town", "They win the lottery"], "That's what neighbors are for."],
-["What was Mary's job if George was never born?", ["Librarian", "Nurse", "Waitress", "Mayor"], "The movie acts like that's the worst thing that could happen."],
+["What was Mary's job if George was never born?", ["Librarian", "Nurse", "Waitress", "Mayor"], "The movie acts like that's the worst fate there is."],
 // ---- A Christmas Story ----
 ["What does Ralphie want for Christmas?", ["A Red Ryder BB gun", "A new sled", "A puppy", "A football"], "He only mentioned it about four hundred times."],
 ["What does everybody warn Ralphie about the BB gun?", ["He'll shoot his eye out", "He'll break a window", "He'll scare the dog", "He'll get coal next year"], "To be fair, he came pretty close."],
