@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Family Trivia</title>
-<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, or 90s and 2000s country, then answer questions in very large type. It can also run as a race on phones: one screen shows a code, everyone joins and plays the same questions, and a leaderboard shows who won. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
+<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, or 90s and 2000s country, then answer questions in very large type. It can also run as a race on phones: one screen shows a code, everyone joins and plays the same questions, and a running leaderboard tracks the winners. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f3d47">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -127,12 +127,28 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #foot{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*2.2)}
 #foot .go{font-size:calc(var(--u)*2.7);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);margin-right:auto}
 .chips{display:flex;gap:calc(var(--u)*1)}
-#modes{margin-left:auto}
+#toStand{margin-left:auto}
 .chips .on{background:var(--cream);color:var(--ink);font-weight:700}
-@media(max-aspect-ratio:1/1){#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#modes{margin-left:0}}
+@media(max-aspect-ratio:1/1){#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#toStand{margin-left:0}}
 </style>
+<style>
+#menu{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*2.4)}
+#menu header{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
+#menu h2{font-size:calc(var(--u)*5.2)}
+#menu>div{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.8)}
+#menu .tile b{margin-bottom:calc(var(--u)*.8)}
+@media(max-aspect-ratio:1/1){#menu{height:auto}#menu>div{grid-template-rows:none;grid-auto-rows:minmax(calc(var(--u)*19),auto)}#menu h2{font-size:calc(var(--u)*4.6)}#menu [data-m=phones]{order:-1}}
+</style>
+<section id="menu" hidden>
+  <header><h2>How are we playing?</h2><button class="quiet" id="menuHome">Home</button></header>
+  <div>
+    <button class="tile" data-m="big" style="--c:#a11f2c;--t:#fff6e3"><div><b>Big screen race</b><span>Got the laptop or TV? It runs the race, crowns the winners and keeps the leaderboard. Everybody answers on their phone.</span></div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 78h32l5 10H29Z" fill="#10211c"/><rect x="4" y="14" width="92" height="64" rx="7" fill="#10211c"/><rect x="10" y="20" width="80" height="52" rx="3" fill="#86d8ff"/><path d="M36 28h28v10c0 12-6 18-14 18s-14-6-14-18Z" fill="#ffcb3d"/><path d="M50 28h14v10c0 12-6 18-14 18Z" fill="#e0a21f"/><path d="M36 31h-8c0 10 4 14 10 15M64 31h8c0 10-4 14-10 15" fill="none" stroke="#ffcb3d" stroke-width="4"/><path d="M47 55h6v7h8v5H39v-5h8Z" fill="#b97f12"/></svg></button>
+    <button class="tile" data-m="phones" style="--c:#23527f;--t:#fff6e3"><div><b>Phones only</b><span>Forgot the laptop? This phone starts the race and plays in it too.</span></div><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-9 36 52)"><rect x="16" y="14" width="40" height="74" rx="8" fill="#10211c"/><rect x="20" y="21" width="32" height="57" rx="2" fill="#f2b632"/><path d="M25 30h22M25 37h14" stroke="#10211c" stroke-width="4" stroke-linecap="round"/><rect x="24" y="47" width="24" height="10" rx="3" fill="#fff6e3"/><rect x="24" y="61" width="24" height="10" rx="3" fill="#62c487"/></g><g transform="rotate(10 70 56)"><rect x="54" y="26" width="34" height="62" rx="7" fill="#10211c"/><rect x="58" y="32" width="26" height="47" rx="2" fill="#ff7a6b"/><path d="m71 42 4 8 9 1-7 6 2 9-8-5-8 5 2-9-6-6 8-1Z" fill="#fff6e3"/></g></svg></button>
+    <button class="tile" data-m="tv" style="--c:#f2b632;--t:#1c1a17"><div><b>One screen, shout it out</b><span>No phones. Everybody yells at the same screen. Loudest person wins.</span></div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 42h14l38-22v60L26 58H12Z" fill="#c22f2f"/><path d="M12 50h52v30L26 58H12Z" fill="#93292b"/><rect x="60" y="16" width="9" height="68" rx="4" fill="#fff6e3"/><path d="M20 58h13l5 24H26Z" fill="#1c1a17"/><path d="M77 36l13-9M79 50h16M77 64l13 9" stroke="#1c1a17" stroke-width="6" stroke-linecap="round"/></svg></button>
+  </div>
+</section>
 <section id="cats" hidden>
-  <header><h2>Pick a category</h2><div id="modes" class="chips"></div><button class="quiet" id="toHome">Home</button></header>
+  <header><h2>Pick a category</h2><button class="quiet" id="toStand">Leaderboard</button><button class="quiet" id="toMenu">Change mode</button><button class="quiet" id="toHome">Home</button></header>
   <div id="tiles"></div>
   <div id="foot">
     <button class="go" id="mix">Mix it all up</button>
@@ -221,27 +237,37 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #mename{font:700 calc(var(--u)*2.2)/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;width:calc(var(--u)*17);padding:calc(var(--u)*.8) calc(var(--u)*1.2);border:0;border-radius:calc(var(--u)*1);background:var(--cream);color:var(--ink)}
 #track .two{justify-content:flex-end}
 .go:disabled{opacity:.45;cursor:default}
-#track,#board{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*3)}
+#track,#board,#stand{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*3)}
 #track h2{font-size:calc(var(--u)*5.6)}
-#lanes,#ranks{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--rows,1),minmax(0,calc(var(--u)*6.4)));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*1) calc(var(--u)*3);align-content:center}
+#lanes,#ranks,#totals,#standlist{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--rows,1),minmax(0,calc(var(--u)*6.4)));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*1) calc(var(--u)*3);align-content:center}
 .lane{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5em;gap:calc(var(--u)*1.6);align-items:center;font-size:calc(var(--u)*2.8)}
 .lane b,.rk b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lane div{height:calc(var(--u)*2.8);border-radius:99px;background:#ffffff2b;overflow:hidden}
 .lane i{display:block;height:100%;border-radius:99px;background:#ff7a6b;transition:width .4s}
 .lane.fin i{background:#8fe39a}.lane span{text-align:right;white-space:nowrap}
 .c2 .lane,.c3 .lane{font-size:calc(var(--u)*2.2);grid-template-columns:6.5em minmax(0,1fr) 4.6em}
-#board h2{font-size:calc(var(--u)*8);text-align:center}
+#board{gap:calc(var(--u)*1.3)}
+#board h2{font-size:calc(var(--u)*6.6);text-align:center}
+#stand h2{font-size:calc(var(--u)*6.4)}#stand p{font-size:calc(var(--u)*2.5)}
+#panels{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:calc(var(--u)*4)}
+#panels>div{min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+#panels h3{margin:0;font:400 calc(var(--u)*3)/1.1 var(--big);color:var(--gold)}
+#ranks,#totals{align-content:start;gap:calc(var(--u)*.7) calc(var(--u)*1)}
+.rk small,#who small{font-size:.72em;font-weight:400;opacity:.85;margin-left:.6em}.rk i{font-style:normal;font-weight:400}
 #board>p{font-size:calc(var(--u)*2.7);text-align:center}
 #board .two{justify-content:center}
 .rk{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:calc(var(--u)*1.6);align-items:center;background:#ffffff1f;border-radius:calc(var(--u)*1.2);padding-inline:calc(var(--u)*1.6) calc(var(--u)*2.4);font-size:calc(var(--u)*2.9);font-weight:700}
 .rk em{font:400 1.15em/1 var(--big);text-align:center}.rk span{white-space:nowrap}
 .rk.first{background:var(--gold);color:var(--ink)}
 .rk.me{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--cream)}.rk.first.me{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--ink)}
-.c2 .rk{font-size:calc(var(--u)*2.5)}.c3 .rk{font-size:calc(var(--u)*2.1);gap:calc(var(--u)*.8);padding-inline:calc(var(--u)*1)}
-#board:has(.c2) .rk,#board:has(.c3) .rk{min-height:0}
+#panels .rk{font-size:calc(var(--u)*2.5);padding-inline:calc(var(--u)*1) calc(var(--u)*1.6);gap:calc(var(--u)*1)}
+#panels .c2 .rk{font-size:calc(var(--u)*1.9);gap:calc(var(--u)*.5);padding-inline:calc(var(--u)*.6) calc(var(--u)*1)}
+#panels .c3 .rk{font-size:calc(var(--u)*1.5);gap:calc(var(--u)*.3);padding-inline:calc(var(--u)*.4)}
+#panels .c2 small,#panels .c3 small,#panels .c2 i,#panels .c3 i{display:none}
+#standlist.c2 .rk{font-size:calc(var(--u)*2.5)}#standlist.c3 .rk{font-size:calc(var(--u)*1.9)}#standlist.c3 small{display:none}
 #wait{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4);align-items:flex-start}
 #wait h2{font-size:calc(var(--u)*7)}#wait p{font-size:calc(var(--u)*3)}
-@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qr{justify-self:start}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board{height:auto}#lanes,#ranks{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
+@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qr{justify-self:start}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board,#stand{height:auto}#panels{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#lanes,#ranks,#totals,#standlist{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
 </style>
 <section id="join" hidden><form id="joinform">
   <h2>Join the game</h2>
@@ -262,9 +288,14 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
   <div class="two"><button class="quiet" id="callit">Quit waiting, show the winner</button></div>
 </section>
 <section id="board" hidden>
-  <h2 id="winner"></h2><p id="brag"></p><div id="ranks"></div>
+  <h2 id="winner"></h2><p id="brag"></p>
+  <div id="panels"><div><h3>This round</h3><div id="ranks"></div></div><div><h3>Leaderboard by wins</h3><div id="totals"></div></div></div>
   <div class="two" id="hostbtns"><button class="go" id="rematch">Another round</button><button class="quiet" id="alldone">All done</button></div>
   <div class="two" id="phonenote"><span>Stay put for the next round.</span><button class="quiet" id="boardleave">Leave</button></div>
+</section>
+<section id="stand" hidden>
+  <h2 id="standh"></h2><p id="standp"></p><div id="standlist"></div>
+  <div class="two"><button class="go" id="standback">Back</button><button class="quiet" id="standclear">Clear it</button></div>
 </section>
 <section id="wait" hidden><h2 id="waith"></h2><p id="waitp" aria-live="polite"></p><button class="quiet" id="waitleave">Leave</button></section>
 
@@ -277,7 +308,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/country.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="party.js?v=2"></script>
+<script src="party.js?v=3"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -309,7 +340,7 @@ const GLOW = ["#ffd34d", "#ff7a6b", "#8fe39a", "#86d8ff"];
 
 // ---------- saved stuff (which questions you've seen, round size, round in progress) ----------
 const KEY = "famtrivia-v1";
-let mem = { seen: {}, size: 10, mode: matchMedia("(max-width: 600px)").matches ? "phones" : "tv", round: null, room: null, join: null };
+let mem = { seen: {}, size: 10, mode: "tv", totals: {}, round: null, room: null, join: null };
 try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
 
@@ -323,7 +354,7 @@ for (const c of Object.keys(BANK)) for (const r of BANK[c]) {
 const segs = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map(x => x.segment) : Array.from(s);
 const picture = s => segs(s).map(g => PICS[g] || "").join("");
 let on = "";
-function show(id) { const same = on === id; on = id; for (const s of ["home", "cats", "game", "end", "join", "lobby", "track", "board", "wait"]) $(s).hidden = s !== id; if (!same) scrollTo(0, 0); }
+function show(id) { const same = on === id; on = id; for (const s of ["home", "menu", "stand", "cats", "game", "end", "join", "lobby", "track", "board", "wait"]) $(s).hidden = s !== id; if (!same) scrollTo(0, 0); }
 function paint(cat) { const c = CATS[cat] || CATS.mix, s = document.body.style; s.setProperty("--bg", c.c); s.setProperty("--on", c.t); s.setProperty("--badge", c.b); s.setProperty("--bt", c.bt); }
 function bulbs(el, r, at) {
   el.style.setProperty("--w", r.keys.length > 30 ? 1.1 : r.keys.length > 12 ? 1.6 : 2.1);
@@ -340,7 +371,7 @@ function gate(open) {
 function unlock(e) {
   e.preventDefault();
   const tidy = s => s.trim().toLowerCase();
-  if (tidy($("pw").value) === tidy(PASSWORD)) { $("gate").hidden = true; $("pw").value = ""; return cats(); }
+  if (tidy($("pw").value) === tidy(PASSWORD)) { $("gate").hidden = true; $("pw").value = ""; return menu(); }
   const [h, m] = NOPE[tries++ % NOPE.length]; $("gateh").textContent = h; $("gatemsg").textContent = m;
   $("gate").className = ""; void $("gate").offsetWidth; $("gate").className = "no"; $("pw").value = ""; $("pw").focus();
 }
@@ -348,9 +379,11 @@ function unlock(e) {
 const JOKE = $("joke").textContent;
 function home() { Party.close(); $("joke").textContent = JOKE; mem.round = null; save(); paint("mix"); show("home"); $("start").focus({ preventScroll: true }); }
 
+// after the password: big screen, phones only, or one screen
+function menu() { mem.round = null; save(); paint("mix"); show("menu"); }
 function cats() {
   mem.round = null; save(); paint("mix"); show("cats");
-  $("modes").innerHTML = [["tv", "Play on this screen"], ["phones", "Race on phones"]].map(([m, l]) => `<button class="quiet ${mem.mode === m ? "on" : ""}" data-m="${m}" aria-pressed="${mem.mode === m}">${l}</button>`).join("");
+  $("toStand").hidden = mem.mode === "tv";
   $("sizes").innerHTML = [[5, "5"], [10, "10"], [20, "20"], [60, "60"]].map(([n, l]) => `<button class="quiet ${mem.size === n ? "on" : ""}" data-n="${n}" aria-pressed="${mem.size === n}">${l}</button>`).join("");
 }
 
@@ -358,7 +391,7 @@ function begin(cat) {
   const pool = Object.values(ALL).filter(q => cat === "mix" || q.cat === cat);
   // questions you haven't seen come first
   const keys = shuffle(shuffle(pool).sort((a, b) => (mem.seen[a.k] || 0) - (mem.seen[b.k] || 0)).slice(0, mem.size)).map(q => q.k);
-  if (mem.mode === "phones") return Party.open(cat, keys);
+  if (mem.mode !== "tv") return Party.open(cat, keys);
   Party.close(); startRound(cat, keys);
 }
 // party = the phone race this round belongs to, if any
@@ -424,7 +457,8 @@ $("start").onclick = () => gate(true); $("never").onclick = () => gate(false); $
 $("other").onclick = cats;
 $("quit").onclick = e => mem.round && mem.round.party ? Party.leave(e.currentTarget) : cats();
 $("joinbtn").onclick = () => Party.form("");
-$("modes").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mem.mode = b.dataset.m; cats(); } };
+$("menu").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mem.mode = b.dataset.m; cats(); } };
+$("menuHome").onclick = home; $("toMenu").onclick = menu; $("toStand").onclick = () => Party.standings();
 $("toHome").onclick = home; $("mix").onclick = () => begin("mix"); $("again").onclick = () => begin(mem.round.cat);
 const full = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch (e) {} };
 $("full").onclick = full; if (!document.documentElement.requestFullscreen) $("full").hidden = true;

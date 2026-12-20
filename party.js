@@ -18,16 +18,21 @@ const Party = (() => {
   let onStage = false, opened = false, status = "";
   const room = () => app.mem.room;
   const players = () => Object.values(room().players);
-  const state = () => { const r = room(); return { phase: r.phase, gid: r.gid, cat: r.cat, n: r.keys.length, keys: r.phase === "play" ? r.keys : [], players: players() }; };
+  const state = () => { const r = room(); return { phase: r.phase, gid: r.gid, cat: r.cat, n: r.keys.length, keys: r.phase === "play" ? r.keys : [], players: players(), totals: totals() }; };
   const tell = () => { const s = state(); conns.forEach(c => { if (c.open) c.send(s); }); };
-  const ME = "host", small = () => matchMedia("(max-width: 600px)").matches;
+  const ME = "host";
   const myRound = () => { const r = room(), q = app.mem.round; return r && r.me && q && q.party === r.gid ? q : null; };
   const playing = () => { const q = myRound(); return !!q && !q.over && room().phase === "play"; };
   const newCode = () => String(1000 + Math.floor(Math.random() * 9000));
 
   function open(cat, keys) {
     const m = app.mem; m.round = null;
-    if (!m.room) { m.room = { code: newCode(), players: {} }; if (small() && m.name) addMe(m.name); }
+    if (!m.room) m.room = { code: newCode(), players: {} };
+    const r = m.room;
+    // drop anybody whose phone is gone. If it was only asleep, it hops back in by itself.
+    for (const p of players()) { const c = conns.get(p.id); if (p.id !== ME && !(c && c.open)) delete r.players[p.id]; }
+    // big screen: this device only runs the game. Phones only: this phone plays too.
+    if (r.mode !== m.mode) { r.mode = m.mode; if (m.mode === "big") sitOut(); else if (m.name) addMe(m.name); }
     Object.assign(m.room, { t: Date.now(), gid: Date.now(), phase: "lobby", cat, keys });
     for (const p of players()) Object.assign(p, { done: 0, score: 0, ms: 0, over: false });
     app.save(); onStage = true; listen(); drawHost(); tell(); stayAwake();
@@ -46,7 +51,27 @@ const Party = (() => {
     Object.assign(p, { done: q.res.length, score: q.res.filter(x => x === 1).length, ms: q.ms || 0, over: !!q.over });
     finishIfDone(); app.save(); tell();
   }
-  function finishIfDone() { const r = room(); if (r.phase === "play" && players().length && players().every(x => x.over)) { r.phase = "end"; return true; } return false; }
+  function finishIfDone() { const r = room(); if (r.phase === "play" && players().length && players().every(x => x.over)) { endRound(); return true; } return false; }
+
+  // ---------- running leaderboard, kept on the host until it's cleared. One entry per name. ----------
+  const totals = () => Object.values(app.mem.totals || {}).sort((a, b) => b.wins - a.wins || b.pts - a.pts);
+  function endRound() {
+    const r = room(); r.phase = "end";
+    if (r.counted === r.gid) return; r.counted = r.gid;
+    const t = app.mem.totals = app.mem.totals || {};
+    rank(players()).forEach((p, i) => {
+      const k = "n" + p.name.toLowerCase(), e = t[k] = t[k] || { name: p.name, wins: 0, pts: 0 };
+      e.pts += p.score; if (!i && p.score) e.wins++;
+    });
+  }
+  const wins = n => n + `<i> ${n === 1 ? "win" : "wins"}</i>`;
+  function standings() {
+    const t = totals(); app.paint("mix"); app.show("stand");
+    $("standh").textContent = t.length ? "Leaderboard" : "No winners yet";
+    $("standp").textContent = t.length ? "Most wins is on top. Ties go to whoever has more right answers." : "Play a race and the winners show up here.";
+    $("standclear").hidden = !t.length;
+    lanes($("standlist"), t, (p, i) => `<div class="rk ${i ? "" : "first"}"><em>${i + 1}</em><b>${app.esc(p.name)}</b><span>${wins(p.wins)}<small>${p.pts} right</small></span></div>`, 6, 16);
+  }
 
   function listen() {
     if (peer && !peer.destroyed) return;
@@ -100,8 +125,8 @@ const Party = (() => {
       $("how").innerHTML = status ? esc(status) : `Point your phone camera at the square, or go to <b>${esc((location.host + location.pathname).replace(/\/(index\.html)?$/, ""))}</b> and tap "Join with a code".`;
       if (opened && window.qrcode && $("qr").dataset.c !== r.code) { const q = qrcode(0, "M"); q.addData(url + "#" + r.code); q.make(); $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 8 }); $("qr").dataset.c = r.code; }
       $("qr").hidden = !opened;
-      $("who").innerHTML = ps.length ? ps.map(p => `<span>${esc(p.name)}</span>`).join("") : "<em>Nobody yet. Somebody go find Grandpa's glasses.</em>";
-      $("mename").hidden = !!r.me; if (!$("mename").value && app.mem.name) $("mename").value = app.mem.name;
+      $("who").innerHTML = ps.length ? ps.map(p => { const t = (app.mem.totals || {})["n" + p.name.toLowerCase()]; return `<span>${esc(p.name)}${t && t.wins ? `<small>${wins(t.wins)}</small>` : ""}</span>`; }).join("") : "<em>Nobody yet. Somebody go find Grandpa's glasses.</em>";
+      $("meform").hidden = r.mode === "big"; $("mename").hidden = !!r.me; if (!$("mename").value && app.mem.name) $("mename").value = app.mem.name;
       $("mebtn").textContent = r.me ? "Sit this one out" : "I'm playing too";
       $("race").disabled = !ps.length; $("race").textContent = ps.length > 1 ? `Start with ${ps.length} players` : "Start";
     } else if (r.phase === "play") {
@@ -110,16 +135,18 @@ const Party = (() => {
       const q = myRound();
       $("trackh").textContent = q ? `You got ${q.res.filter(x => x === 1).length} of ${r.keys.length}. Keep a straight face.` : left.length === 1 && ps.length > 1 ? `Everybody's waiting on ${left[0].name}.` : "And they're off!";
       lanes($("lanes"), ps, p => `<div class="lane ${p.over ? "fin" : ""}"><b>${esc(p.name)}</b><div><i style="width:${p.done / r.keys.length * 100}%"></i></div><span>${p.over ? "Done!" : p.done + " of " + r.keys.length}</span></div>`);
-    } else board(ps, r.keys.length, r.me ? ME : null, true);
+    } else board(ps, r.keys.length, r.me ? ME : null, true, totals());
   }
-  const lanes = (el, ps, f) => { el.className = ps.length > 12 ? "c3" : ps.length > 5 ? "c2" : ""; el.style.setProperty("--rows", Math.ceil(ps.length / (ps.length > 12 ? 3 : ps.length > 5 ? 2 : 1)) || 1); el.innerHTML = ps.map(f).join(""); };
+  const lanes = (el, ps, f, two = 5, three = 12) => { const c = ps.length > three ? 3 : ps.length > two ? 2 : 1; el.className = c > 1 ? "c" + c : ""; el.style.setProperty("--rows", Math.ceil(ps.length / c) || 1); el.innerHTML = ps.map(f).join(""); };
 
-  function board(list, n, mine, host) {
+  function board(list, n, mine, host, all) {
     const ps = rank(list), { esc } = app, [a, b] = ps, last = ps[ps.length - 1];
     app.paint("mix"); app.show("board");
     $("winner").textContent = a ? `${a.name} wins!` : "Nobody finished.";
     $("brag").textContent = !a ? "" : b && a.score === b.score ? `Tied with ${b.name}, but ${a.name} was faster.` : ps.length > 2 ? `Bragging rights till next Christmas. ${last.name} has dish duty.` : "Bragging rights till next Christmas.";
-    lanes($("ranks"), ps, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.id === mine ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${p.score} of ${n}</span></div>`);
+    lanes($("ranks"), ps, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.id === mine ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${p.score}<i> of ${n}</i></span></div>`, 6, 16);
+    const my = (ps.find(p => p.id === mine) || {}).name;
+    lanes($("totals"), all, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.name === my ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${wins(p.wins)}<small>${p.pts} right</small></span></div>`, 6, 16);
     $("hostbtns").hidden = !host; $("phonenote").hidden = host;
   }
 
@@ -190,7 +217,8 @@ const Party = (() => {
     last = Date.now(); const j = join(), m = app.mem;
     if (!j.ok) { j.ok = true; j.t = last; app.save(); }
     if (d.phase === "closed") { stop(); m.join = m.round = null; app.save(); app.home(); $("joke").textContent = "That's a wrap. Thanks for playing! Now go help with the dishes."; return; }
-    got = { phase: d.phase, gid: d.gid, n: clamp(d.n, 0, 240), players: (Array.isArray(d.players) ? d.players : []).slice(0, 24).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 18), score: clamp(p.score, 0, 240), ms: clamp(p.ms, 0, 1e9), over: !!p.over })) };
+    got = { phase: d.phase, gid: d.gid, n: clamp(d.n, 0, 240), players: (Array.isArray(d.players) ? d.players : []).slice(0, 24).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 18), score: clamp(p.score, 0, 240), ms: clamp(p.ms, 0, 1e9), over: !!p.over })),
+      totals: (Array.isArray(d.totals) ? d.totals : []).slice(0, 40).map(p => ({ name: String(p.name).slice(0, 18), wins: clamp(p.wins, 0, 999), pts: clamp(p.pts, 0, 99999) })) };
     const r = m.round, me = "p" + j.pid;
     if (d.phase === "play" && (!r || r.party !== d.gid)) {
       const keys = (Array.isArray(d.keys) ? d.keys : []).filter(k => app.ALL[k]);
@@ -199,7 +227,7 @@ const Party = (() => {
     if (d.phase === "play" && r && !r.over) return;
     if (d.phase !== "play" && r) { m.round = null; app.save(); }
     const key = JSON.stringify([got, lost]); if (key === shown) return; shown = key;
-    if (d.phase === "end") board(got.players, got.n, me, false); else wait();
+    if (d.phase === "end") board(got.players, got.n, me, false, got.totals); else wait();
   }
   function wait() {
     const j = join(), r = app.mem.round; app.paint("mix"); app.show("wait");
@@ -231,8 +259,10 @@ const Party = (() => {
       if (r.me) sitOut(); else if (!name) return $("mename").focus(); else { app.mem.name = name; addMe(name); $("mename").blur(); }
       app.save(); tell(); drawHost();
     };
-    $("callit").onclick = () => { room().phase = "end"; app.save(); tell(); drawHost(); };
+    $("callit").onclick = () => { endRound(); app.save(); tell(); drawHost(); };
     $("rematch").onclick = $("lobback").onclick = () => { onStage = false; app.cats(); };
+    $("standback").onclick = () => app.cats();
+    $("standclear").onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure? Wipe it"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Clear it"; }, 3000); return; } app.mem.totals = {}; app.save(); if (room()) tell(); standings(); };
     $("alldone").onclick = () => app.home();
     $("waitleave").onclick = $("boardleave").onclick = e => leave(e.currentTarget);
     // a host phone that was locked or in another app loses its hookup, so make a fresh one with the same code
@@ -257,5 +287,5 @@ const Party = (() => {
     m.join = null; if (code) { m.round = null; form(code); return true; }
     return false;
   }
-  return { setup, open, close, form, resume, leave, done, say: () => say() };
+  return { setup, standings, open, close, form, resume, leave, done, say: () => say() };
 })();

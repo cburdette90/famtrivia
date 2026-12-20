@@ -15,13 +15,19 @@ Rounds are 5, 10, 20 or 60 questions. New questions come up before ones you've a
 
 Open it in Chrome, hit **Full screen** (or press `F`), and cast the tab or screen. Click answers with the mouse, or press `1`-`4` or `A`-`D`. `Enter` or the right arrow goes to the next question.
 
-## Racing on phones
+## Ways to play
 
-Pick **Race on phones** (not **Play on this screen**), then a category. The screen shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. When everyone's done, every screen shows who won. Ties go to the faster player.
+After the password, pick one:
 
-No laptop? Start it from a phone instead. Tap **I'm playing too** and that phone runs the game and plays in it.
+- **Big screen race**: the laptop or TV runs the race and everybody answers on their phone. It shows who's ahead, who won, and a running leaderboard across rounds.
+- **Phones only**: no laptop. One phone starts the race and plays in it too.
+- **One screen, shout it out**: no phones, one score for the room.
 
-Players don't need the password, just the code. Keep the browser that started the game open the whole time, since it's running it. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
+For the races, the screen shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. Ties go to the faster player. Players don't need the password, just the code.
+
+The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and clear it. Use the same name every round.
+
+Keep the browser that started the game open the whole time. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
 
 ## Password
 
