@@ -2,12 +2,14 @@
 
 Brought to you by Christopher. A big-screen trivia game for the family, made to cast to the TV.
 
-240 multiple choice questions, 60 each:
+340 multiple choice questions. 60 each:
 
 - Christmas movies (mostly Christmas Vacation)
 - West Virginia history
 - Name that movie
 - 90s & 2000s country
+
+Plus 100 general trivia questions for adults, which stay out of "Mix it all up".
 
 Rounds are 5, 10, 20 or 60 questions. New questions come up before ones you've already seen.
 

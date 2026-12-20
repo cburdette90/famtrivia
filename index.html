@@ -118,17 +118,20 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #cats{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);padding-block:calc(var(--u)*2.4)}
 #cats header{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
 #cats h2{font-size:calc(var(--u)*5.2)}
-#tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:calc(var(--u)*2)}
+#tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:calc(var(--u)*2)}
 .tile{background:var(--c);color:var(--t);border-radius:calc(var(--u)*1.8);text-align:left;padding:calc(var(--u)*1.2) calc(var(--u)*2.6);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*12.5);gap:calc(var(--u)*1.5);align-items:center;overflow:hidden;transition:transform .15s}
 .tile:hover,.tile:focus-visible{transform:scale(1.02)}
 .tile b{display:block;font:400 calc(var(--u)*4.1)/1 var(--big);margin-bottom:calc(var(--u)*.9);text-wrap:balance}
 .tile span{font-size:calc(var(--u)*2.3);line-height:1.2;display:block}
 .tile svg{width:100%;display:block}
-#foot{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*2.2)}
-#foot .go{font-size:calc(var(--u)*2.7);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);margin-right:auto}
+#foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*2.2)}
 .chips{display:flex;gap:calc(var(--u)*1)}
-#toStand{margin-left:auto}
+#cats h2{margin-right:auto}
 .chips .on{background:var(--cream);color:var(--ink);font-weight:700}
+#tiles .tile{grid-template-columns:minmax(0,1fr) calc(var(--u)*9);grid-template-rows:auto 1fr;gap:calc(var(--u)*.8) calc(var(--u)*1);padding:calc(var(--u)*1.5) calc(var(--u)*1.8)}
+#tiles .tile b{grid-column:1/-1;font-size:calc(var(--u)*3.7);margin:0}
+#tiles .tile span{align-self:start;font-size:calc(var(--u)*2.1);line-height:1.16}#tiles .tile svg{align-self:end}
+.tile u{display:table;text-decoration:none;font-weight:700;background:var(--gold);color:var(--ink);border-radius:99px;padding:0 .7em;margin-bottom:.3em;white-space:nowrap}
 @media(max-aspect-ratio:1/1){#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#toStand{margin-left:0}}
 </style>
 <style>
@@ -151,7 +154,6 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
   <header><h2>Pick a category</h2><button class="quiet" id="toStand">Leaderboard</button><button class="quiet" id="toMenu">Change mode</button><button class="quiet" id="toHome">Home</button></header>
   <div id="tiles"></div>
   <div id="foot">
-    <button class="go" id="mix">Mix it all up</button>
     <span>Questions per round</span><div id="sizes" class="chips"></div>
   </div>
 </section>
@@ -306,9 +308,10 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/wv.js"></script>
 <script src="bank/movies.js"></script>
 <script src="bank/country.js"></script>
+<script src="bank/adult.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="party.js?v=3"></script>
+<script src="party.js?v=4"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -319,7 +322,7 @@ const any = a => a[Math.floor(Math.random() * a.length)];
 // ---------- categories ----------
 // c = background, t = text, b/bt = letter badge. v = what we say at the end: perfect, good, okay, rough
 const CATS = {
-  christmas: { name: "Christmas movies", joke: "Mostly Clark. Sorry, everybody else.", c: "#a11f2c", t: "#fff6e3", b: "#a11f2c", bt: "#fff6e3",
+  christmas: { name: "Christmas movies", joke: "Mostly Clark. No apologies.", c: "#a11f2c", t: "#fff6e3", b: "#a11f2c", bt: "#fff6e3",
     v: ["Perfect! Clark would staple your name to the house.", "Nice! You get the real bonus, not the jelly.", "Half the lights came on. Somebody check the garage switch.", "You've been enrolled in the Jelly of the Month Club."],
     art: '<path d="M8 22q42 26 84 0" fill="none" stroke="#10211c" stroke-width="4"/><g><rect x="17" y="28" width="12" height="11" fill="#10211c"/><path d="M23 38c13 0 15 14 10 24-3 6-6 10-10 16-4-6-7-10-10-16-5-10-3-24 10-24Z" fill="#ffcb3d"/></g><rect x="44" y="33" width="12" height="11" fill="#10211c"/><path d="M50 43c13 0 15 14 10 24-3 6-6 10-10 16-4-6-7-10-10-16-5-10-3-24 10-24Z" fill="#62c487"/><rect x="71" y="28" width="12" height="11" fill="#10211c"/><path d="M77 38c13 0 15 14 10 24-3 6-6 10-10 16-4-6-7-10-10-16-5-10-3-24 10-24Z" fill="#7fd0f0"/><path d="M18 46q-4 7 0 14M45 51q-4 7 0 14M72 46q-4 7 0 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>' },
   wv: { name: "West Virginia history", joke: "You're from here. No excuses.", c: "#1c5f48", t: "#fff6e3", b: "#1c5f48", bt: "#fff6e3",
@@ -331,6 +334,9 @@ const CATS = {
   country: { name: "90s & 2000s country", joke: "Big hats. Bigger hair. Best songs.", c: "#23527f", t: "#fff6e3", b: "#23527f", bt: "#fff6e3",
     v: ["Perfect! Somebody get this family a record deal.", "You earned the big belt buckle.", "You know the chorus and mumble the rest.", "Bless your heart. Were you a rap fan?"],
     art: '<ellipse cx="50" cy="72" rx="48" ry="15" fill="#8a5a33"/><path d="M2 70q4-14 16-10 32 14 64 0 12-4 16 10-10 17-48 17T2 70Z" fill="#c98d55"/><path d="M24 64q4-40 14-44 7-2 12 5 5-7 12-5 10 4 14 44-26 12-52 0Z" fill="#d9a06a"/><path d="M50 25q5-7 12-5 10 4 14 44-9 4-18 5 4-26-8-44Z" fill="#b97c46"/><path d="M23 56q27 12 54 0v9q-27 12-54 0Z" fill="#5e2b22"/><path d="m50 58 2 4 5 .5-3.6 3.2 1 4.8-4.4-2.5-4.4 2.5 1-4.8L43 62.5l5-.5Z" fill="#ffcb3d"/>' },
+  adult: { name: "General trivia", tag: "For adults", joke: "A little of everything. Wine helps.", c: "#5a2c6b", t: "#fff6e3", b: "#5a2c6b", bt: "#fff6e3",
+    v: ["Perfect! You're the one everybody should've married.", "Very nice. You get control of the remote tonight.", "Not bad. You still have to do the dishes.", "Rough. Let's blame the wine."],
+    art: '<path d="M14 12h34q6 34-12 40v28h12v7H14v-7h12V52Q8 46 14 12Z" fill="#fff6e3"/><path d="M16 28h30q0 18-15 19-15-1-15-19Z" fill="#d9403a"/><path d="M62 20h20l10 34q0 6-6 6H58q-6 0-6-6Z" fill="#ffcb3d"/><rect x="69" y="60" width="6" height="20" fill="#fff6e3"/><rect x="58" y="79" width="28" height="8" rx="3" fill="#fff6e3"/><path d="M72 20h10l10 34q0 6-6 6H72Z" fill="#e0a21f"/>' },
   mix: { name: "All mixed up", c: "#0f3d47", t: "#fff6e3", b: "#0f3d47", bt: "#fff6e3",
     v: ["Perfect! Retire now. It's all downhill from here.", "Very impressive. Christopher may have to make these harder.", "Respectable. You may stay for dessert.", "That's okay. You're here for the food anyway."] }
 };
@@ -388,7 +394,7 @@ function cats() {
 }
 
 function begin(cat) {
-  const pool = Object.values(ALL).filter(q => cat === "mix" || q.cat === cat);
+  const pool = Object.values(ALL).filter(q => cat === "mix" ? q.cat !== "adult" : q.cat === cat);
   // questions you haven't seen come first
   const keys = shuffle(shuffle(pool).sort((a, b) => (mem.seen[a.k] || 0) - (mem.seen[b.k] || 0)).slice(0, mem.size)).map(q => q.k);
   if (mem.mode !== "tv") return Party.open(cat, keys);
@@ -448,8 +454,9 @@ function finish() {
 }
 
 // ---------- buttons and keys ----------
-$("tiles").innerHTML = ["christmas", "wv", "movies", "country"].map(k => { const c = CATS[k];
-  return `<button class="tile" data-c="${k}" style="--c:${c.c};--t:${c.t}"><div><b>${esc(c.name)}</b><span>${esc(c.joke)}</span></div><svg viewBox="0 0 100 100" aria-hidden="true">${c.art}</svg></button>`; }).join("");
+const tile = (k, name, joke, c, t, art, tag) => `<button class="tile" ${k === "mix" ? 'id="mix"' : ""} data-c="${k}" style="--c:${c};--t:${t}"><b>${esc(name)}</b><span>${tag ? `<u>${esc(tag)}</u>` : ""}${esc(joke)}</span><svg viewBox="0 0 100 100" aria-hidden="true">${art}</svg></button>`;
+$("tiles").innerHTML = ["christmas", "wv", "movies", "country", "adult"].map(k => { const c = CATS[k]; return tile(k, c.name, c.joke, c.c, c.t, c.art, c.tag); }).join("")
+  + tile("mix", "Mix it all up", "All the family ones in one pot.", "#fff6e3", "#1c1a17", '<g transform="rotate(-10 34 40)"><rect x="12" y="14" width="40" height="52" rx="6" fill="#a11f2c"/><path d="m32 28 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#ffcb3d"/></g><g transform="rotate(9 68 46)"><rect x="50" y="16" width="40" height="52" rx="6" fill="#23527f"/><circle cx="70" cy="42" r="11" fill="#fff6e3"/></g><g><rect x="30" y="40" width="40" height="52" rx="6" fill="#f2b632"/><path d="M42 58q0-9 8-9t8 8q0 5-5 8-3 2-3 6" fill="none" stroke="#1c1a17" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="81" r="3.800" fill="#1c1a17"/></g>'.replace("3.800", "3.8"));
 $("tiles").onclick = e => { const b = e.target.closest("[data-c]"); if (b) begin(b.dataset.c); };
 $("sizes").onclick = e => { const b = e.target.closest("[data-n]"); if (b) { mem.size = +b.dataset.n; cats(); } };
 $("opts").onclick = e => { const b = e.target.closest("[data-o]"); if (b) answer(+b.dataset.o); };
@@ -459,7 +466,7 @@ $("quit").onclick = e => mem.round && mem.round.party ? Party.leave(e.currentTar
 $("joinbtn").onclick = () => Party.form("");
 $("menu").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mem.mode = b.dataset.m; cats(); } };
 $("menuHome").onclick = home; $("toMenu").onclick = menu; $("toStand").onclick = () => Party.standings();
-$("toHome").onclick = home; $("mix").onclick = () => begin("mix"); $("again").onclick = () => begin(mem.round.cat);
+$("toHome").onclick = home; $("again").onclick = () => begin(mem.round.cat);
 const full = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch (e) {} };
 $("full").onclick = full; if (!document.documentElement.requestFullscreen) $("full").hidden = true;
 addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });

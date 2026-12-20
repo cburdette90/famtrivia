@@ -1,5 +1,5 @@
-const C="famtrivia-v3";
-const FILES=["./","index.html","manifest.webmanifest","party.js","lib/peerjs.min.js","lib/qrcode.js","icon-192.png","icon-512.png","bank/password.js","bank/pics.js","bank/christmas.js","bank/wv.js","bank/movies.js","bank/country.js"];
+const C="famtrivia-v4";
+const FILES=["./","index.html","manifest.webmanifest","party.js","lib/peerjs.min.js","lib/qrcode.js","icon-192.png","icon-512.png","bank/password.js","bank/pics.js","bank/christmas.js","bank/wv.js","bank/movies.js","bank/country.js","bank/adult.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 // network first so updates show up right away; fall back to cache offline

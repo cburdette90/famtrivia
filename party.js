@@ -57,7 +57,8 @@ const Party = (() => {
   const totals = () => Object.values(app.mem.totals || {}).sort((a, b) => b.wins - a.wins || b.pts - a.pts);
   function endRound() {
     const r = room(); r.phase = "end";
-    if (r.counted === r.gid) return; r.counted = r.gid;
+    if (r.counted === r.gid) return; r.counted = r.gid; app.mem.races = (app.mem.races || 0) + 1;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     const t = app.mem.totals = app.mem.totals || {};
     rank(players()).forEach((p, i) => {
       const k = "n" + p.name.toLowerCase(), e = t[k] = t[k] || { name: p.name, wins: 0, pts: 0 };
@@ -68,7 +69,7 @@ const Party = (() => {
   function standings() {
     const t = totals(); app.paint("mix"); app.show("stand");
     $("standh").textContent = t.length ? "Leaderboard" : "No winners yet";
-    $("standp").textContent = t.length ? "Most wins is on top. Ties go to whoever has more right answers." : "Play a race and the winners show up here.";
+    $("standp").textContent = t.length ? `${app.mem.races || 1} ${app.mem.races > 1 ? "rounds" : "round"} so far. Most wins is on top, then most right answers.` : "Play a race and the winners show up here.";
     $("standclear").hidden = !t.length;
     lanes($("standlist"), t, (p, i) => `<div class="rk ${i ? "" : "first"}"><em>${i + 1}</em><b>${app.esc(p.name)}</b><span>${wins(p.wins)}<small>${p.pts} right</small></span></div>`, 6, 16);
   }
@@ -262,7 +263,7 @@ const Party = (() => {
     $("callit").onclick = () => { endRound(); app.save(); tell(); drawHost(); };
     $("rematch").onclick = $("lobback").onclick = () => { onStage = false; app.cats(); };
     $("standback").onclick = () => app.cats();
-    $("standclear").onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure? Wipe it"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Clear it"; }, 3000); return; } app.mem.totals = {}; app.save(); if (room()) tell(); standings(); };
+    $("standclear").onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure? Wipe it"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Clear it"; }, 3000); return; } app.mem.totals = {}; app.mem.races = 0; app.save(); if (room()) tell(); standings(); };
     $("alldone").onclick = () => app.home();
     $("waitleave").onclick = $("boardleave").onclick = e => leave(e.currentTarget);
     // a host phone that was locked or in another app loses its hookup, so make a fresh one with the same code
