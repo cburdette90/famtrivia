@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Trivia</title>
+<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, or 90s and 2000s country, then answer questions in very large type. It can also run as a race on phones: the TV shows a code, everyone joins and plays the same questions, and a leaderboard shows who won. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f3d47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&display=swap">
+<style>
+/* Everything is sized in --u, so the whole app scales to whatever screen it lands on. */
+:root{color-scheme:light;--u:min(1vw,1.7778vh);--night:#0f3d47;--cream:#fff6e3;--ink:#1c1a17;--gold:#ffcb3d;--bg:var(--night);--on:var(--cream);--big:"Lilita One","Arial Rounded MT Bold","Arial Black",sans-serif}
+@media(max-aspect-ratio:1/1){:root{--u:2vw}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:400 calc(var(--u)*2.4)/1.3 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2,.num{font-family:var(--big);font-weight:400;line-height:1.02;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(var(--u)*.35)}
+section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:relative}
+[hidden]{display:none!important}
+.go{background:var(--gold);color:var(--ink);font-family:var(--big);font-size:calc(var(--u)*3.6);line-height:1;padding:calc(var(--u)*1.5) calc(var(--u)*3.6);border-radius:calc(var(--u)*1.4);box-shadow:0 calc(var(--u)*.7) 0 #b97f12}
+.go:hover{background:#ffd866}.go:active{transform:translateY(calc(var(--u)*.5));box-shadow:0 calc(var(--u)*.2) 0 #b97f12}
+.go,.quiet{white-space:nowrap;flex:none}
+.quiet{font-size:calc(var(--u)*1.9);padding:calc(var(--u)*.6) calc(var(--u)*1.6);border-radius:99px;box-shadow:inset 0 0 0 calc(var(--u)*.2) currentColor}
+.quiet:hover{background:#ffffff26}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{overflow:hidden;background:#1b5560;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(var(--u)*2.2)}
+#home svg{position:absolute;inset:0;width:100%;height:100%}
+#home>*:not(svg){position:relative}
+#home h1{font-size:calc(var(--u)*11.6);line-height:.88;text-shadow:0 calc(var(--u)*.6) 0 #0a2c34}
+#home .by{font-size:calc(var(--u)*3.5);font-weight:700;color:var(--gold);margin-top:calc(var(--u)*1.8)}
+#home .joke{font-size:calc(var(--u)*2.7);max-width:15.5em;line-height:1.3}
+.two{display:flex;flex-wrap:wrap;gap:calc(var(--u)*2);align-items:center}
+#home #joinbtn{font-size:calc(var(--u)*2.5);padding:calc(var(--u)*1.1) calc(var(--u)*2.2);background:#0f3d47}
+#home #joinbtn:hover{background:#1b5560}
+#home #full{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*3)}
+#gate{position:fixed!important;inset:0;background:#0a2c34d9;display:grid;place-items:center;padding:calc(var(--u)*4);z-index:5}
+#gate form{background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*3.4) calc(var(--u)*4.4);width:min(100%,calc(var(--u)*62));display:grid;gap:calc(var(--u)*1.8)}
+#gate h2{font-size:calc(var(--u)*5.2)}
+#gate p{font-size:calc(var(--u)*2.7);min-height:2.6em}
+#gate input{font:700 calc(var(--u)*3.6)/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;letter-spacing:.12em;width:100%;padding:calc(var(--u)*1.1) calc(var(--u)*1.6);border:calc(var(--u)*.35) solid var(--ink);border-radius:calc(var(--u)*1.2);background:#fff;color:var(--ink);-webkit-text-security:disc}
+#gate input:focus{outline:calc(var(--u)*.5) solid var(--gold);outline-offset:0}
+#gate form>div{display:flex;flex-wrap:wrap;gap:calc(var(--u)*2);align-items:center}
+#gate .quiet{font-size:calc(var(--u)*2.3);padding:calc(var(--u)*1) calc(var(--u)*2)}
+#gate .quiet:hover{background:#0000001a}
+#gate.no form{animation:no .4s}
+@keyframes no{20%,60%{transform:translateX(-1.5%)}40%,80%{transform:translateX(1.5%)}}
+.tw{animation:tw 2.4s infinite}.tw.b{animation-delay:-.8s}.tw.c{animation-delay:-1.6s}
+@keyframes tw{0%,70%,100%{opacity:1}82%{opacity:.25}}
+@media(max-aspect-ratio:1/1){#home{justify-content:flex-start;padding-top:calc(var(--u)*7);background:#0f3d47}#home svg{top:auto;height:54%}#moon{display:none}#home .by{font-size:calc(var(--u)*2.9)}}
+</style>
+<section id="home">
+  <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3d47"/><stop offset=".55" stop-color="#2b6f75"/><stop offset=".85" stop-color="#e59a78"/></linearGradient>
+      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f3f2"/><stop offset="1" stop-color="#a9cfd1"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <path id="moon" d="M1150 70a62 62 0 1 0 58 92 54 54 0 0 1-58-92Z" fill="#fff1cf"/>
+    <g id="stars" fill="#fff1cf"></g>
+    <path d="M0 610C150 500 250 560 390 490S640 560 780 480s240 60 400-20 260 60 420 0V900H0Z" fill="#5d8f90"/>
+    <path d="M0 690C180 590 300 660 470 600s260 60 420-10 250 40 400-30 200 40 310 10V900H0Z" fill="#2f666b"/>
+    <path d="M0 790C260 700 520 780 800 735S1300 650 1600 720V900H0Z" fill="url(#snow)"/>
+    <g id="pines"></g>
+    <!-- house -->
+    <g>
+      <path d="M955 775h520l40 22H930Z" fill="#8fbabd"/>
+      <rect x="985" y="560" width="450" height="218" fill="#b13a35"/><path d="M1210 560h225v218h-225Z" fill="#93292b"/>
+      <path d="M985 600h450M985 640h450M985 680h450M985 720h450" stroke="#7d2024" stroke-width="3" opacity=".55"/>
+      <path d="M950 566 1210 402l260 164Z" fill="#44302f"/>
+      <path d="M940 572 1210 396l270 176-16 12-254-160-254 160Z" fill="#f4faf8"/>
+      <path d="M1335 400h46v96l-46-30Z" fill="#6d4a43"/><path d="M1328 388h60v18h-60Z" fill="#f4faf8"/>
+      <path d="M1358 378c-18-26 16-34 2-62s14-40 4-58" fill="none" stroke="#dfeceb" stroke-width="13" stroke-linecap="round" opacity=".55"/>
+      <circle cx="1210" cy="500" r="30" fill="#ffd97a"/><path d="M1210 470v60M1180 500h60" stroke="#44302f" stroke-width="6"/>
+      <g fill="#ffd97a"><rect x="1020" y="620" width="92" height="84"/><rect x="1308" y="620" width="92" height="84"/></g>
+      <path d="M1066 620v84M1020 662h92M1354 620v84M1308 662h92" stroke="#f4faf8" stroke-width="7"/>
+      <path d="M1014 704h104v12h-104ZM1302 704h104v12h-104Z" fill="#f4faf8"/>
+      <rect x="1166" y="640" width="88" height="138" fill="#1f5a48"/><circle cx="1240" cy="714" r="6" fill="#ffcb3d"/>
+      <circle cx="1210" cy="680" r="21" fill="none" stroke="#3f9160" stroke-width="12"/><path d="m1210 698-13 13v-18h26v18Z" fill="#d9403a"/>
+    </g>
+    <g id="lights"></g>
+    <!-- bear -->
+    <g transform="translate(842 662)">
+      <ellipse cx="62" cy="128" rx="88" ry="10" fill="#8fbabd"/>
+      <path d="M10 126C2 60 26 26 62 26s62 34 54 100Z" fill="#2a2422"/><path d="M62 26c36 0 62 34 54 100H92C100 80 90 44 62 26Z" fill="#171312"/>
+      <circle cx="28" cy="-12" r="14" fill="#2a2422"/><circle cx="96" cy="-12" r="14" fill="#171312"/>
+      <circle cx="62" cy="12" r="43" fill="#2a2422"/><ellipse cx="62" cy="26" rx="23" ry="18" fill="#b98a5d"/><ellipse cx="62" cy="17" rx="9" ry="6" fill="#171312"/>
+      <path d="M62 23v9m-9 2q9 8 18 0" stroke="#171312" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="45" cy="3" r="5" fill="#fff6e3"/><circle cx="79" cy="3" r="5" fill="#fff6e3"/><circle cx="46" cy="4" r="3" fill="#171312"/><circle cx="78" cy="4" r="3" fill="#171312"/>
+      <path d="M25-18C30-62 66-78 108-54 92-52 92-40 98-18Z" fill="#d9403a"/><rect x="20" y="-28" width="84" height="18" rx="9" fill="#fff6e3"/><circle cx="110" cy="-50" r="11" fill="#fff6e3"/>
+      <path d="M26 56q36 18 72 0l-3 16q-33 15-66 0Z" fill="#3f9160"/><path d="M80 66l16 34-18 6-10-36Z" fill="#2f7a4e"/>
+    </g>
+  </svg>
+  <div><h1>Family<br>Trivia</h1><p class="by">Brought to you by Christopher</p></div>
+  <p class="joke" id="joke">The questions are easy. Getting in is the hard part. Only Christopher has the password.</p>
+  <div class="two"><button class="go" id="start">Start</button><button class="quiet" id="joinbtn">Join with a code</button></div>
+  <button class="quiet" id="full">Full screen</button>
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateh" hidden><form>
+    <h2 id="gateh">Hold it right there.</h2>
+    <p id="gatemsg" aria-live="polite">Nobody plays until Christopher says so. What's the password?</p>
+    <input id="pw" type="text" aria-label="Password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div><button class="go">Let me in</button><button class="quiet" type="button" id="never">Never mind</button></div>
+  </form></div>
+</section>
+
+<style>
+#cats{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);padding-block:calc(var(--u)*2.4)}
+#cats header{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
+#cats h2{font-size:calc(var(--u)*5.2)}
+#tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:calc(var(--u)*2)}
+.tile{background:var(--c);color:var(--t);border-radius:calc(var(--u)*1.8);text-align:left;padding:calc(var(--u)*1.2) calc(var(--u)*2.6);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*12.5);gap:calc(var(--u)*1.5);align-items:center;overflow:hidden;transition:transform .15s}
+.tile:hover,.tile:focus-visible{transform:scale(1.02)}
+.tile b{display:block;font:400 calc(var(--u)*4.1)/1 var(--big);margin-bottom:calc(var(--u)*.9);text-wrap:balance}
+.tile span{font-size:calc(var(--u)*2.3);line-height:1.2;display:block}
+.tile svg{width:100%;display:block}
+#foot{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*2.2)}
+#foot .go{font-size:calc(var(--u)*2.7);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);margin-right:auto}
+.chips{display:flex;gap:calc(var(--u)*1)}
+#modes{margin-left:auto}
+.chips .on{background:var(--cream);color:var(--ink);font-weight:700}
+@media(max-aspect-ratio:1/1){#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#modes{margin-left:0}}
+</style>
+<section id="cats" hidden>
+  <header><h2>Pick a category</h2><div id="modes" class="chips"></div><button class="quiet" id="toHome">Home</button></header>
+  <div id="tiles"></div>
+  <div id="foot">
+    <button class="go" id="mix">Mix it all up</button>
+    <span>Questions per round</span><div id="sizes" class="chips"></div>
+  </div>
+</section>
+
+<style>
+#game{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto calc(var(--u)*7.6);gap:calc(var(--u)*1.1);padding-block:calc(var(--u)*1.5) calc(var(--u)*1.8)}
+.bar{display:flex;align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*2.3);font-weight:700}
+.bar span:last-child{margin-left:auto;white-space:nowrap}
+.bulbs{display:flex;justify-content:space-between;position:relative;height:calc(var(--u)*4);margin-inline:calc(var(--u)*-4.5);padding-inline:calc(var(--u)*3)}
+.bulbs::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*.5);height:calc(var(--u)*.3);background:#10211c}
+.bulbs i{position:relative;top:calc(var(--u)*.4);width:calc(var(--u)*var(--w,1.9));height:calc(var(--u)*var(--w,1.9)*1.75);padding:0}
+.bulbs i::before{content:"";position:absolute;left:24%;right:24%;top:0;height:30%;background:#10211c;border-radius:20%}
+.bulbs i::after{content:"";position:absolute;inset:24% 0 0;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:#ffffff3d;box-shadow:inset 0 0 0 calc(var(--u)*.13) #10211c66}
+.bulbs .lit::after{background:var(--l);box-shadow:0 0 calc(var(--u)*1.6) calc(var(--u)*.3) var(--l)}
+.bulbs .out::after{background:#2b2725;box-shadow:none}
+.bulbs .now::after{background:#fff;animation:tw 1.2s infinite}
+#q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.1);text-align:center;overflow:hidden}
+#q h2{font-size:calc(var(--u)*5.4*var(--fit,1));line-height:1.1;max-width:17em}
+#pic{display:flex;gap:calc(var(--u)*2.4);background:var(--cream);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*3)}
+#pic svg{width:calc(var(--u)*9.4);height:calc(var(--u)*9.4);display:block}
+#q.p h2{font-size:calc(var(--u)*3.4)}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*1.2) calc(var(--u)*1.4)}
+.opt{display:flex;align-items:center;gap:calc(var(--u)*1.5);background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*1.4);min-height:calc(var(--u)*7.4);padding:calc(var(--u)*.5) calc(var(--u)*1.6);text-align:left;font-weight:700;font-size:calc(var(--u)*3.1);line-height:1.08;box-shadow:0 calc(var(--u)*.5) 0 #0000004d}
+.opt em{flex:none;width:1.75em;height:1.75em;border-radius:50%;display:grid;place-items:center;background:var(--badge);color:var(--bt);font:400 1em/1 var(--big)}
+.opt:not(:disabled):hover{background:#fff}
+.opt:disabled{cursor:default;opacity:.4;box-shadow:none}
+.opt.yes{opacity:1;background:#17692f;color:#fff;box-shadow:0 0 0 calc(var(--u)*.6) #fff}
+.opt.no{opacity:1;background:#3a3230;color:#fff}
+.opt.yes em{background:#fff;color:#17692f}.opt.no em{background:#fff;color:#a51d24}
+#say{display:flex;align-items:center;gap:calc(var(--u)*2.4)}
+#say p{flex:1;font-size:calc(var(--u)*2.55);line-height:1.2}
+#say b{font:400 1.25em/1.1 var(--big);display:block}
+#say .go{flex:none}
+@media(max-aspect-ratio:1/1){#game{height:auto;min-height:100%;grid-template-rows:auto auto 1fr auto auto}#opts{grid-template-columns:minmax(0,1fr)}#q h2{font-size:calc(var(--u)*4.4)}#say{flex-wrap:wrap;min-height:calc(var(--u)*18)}#say p{flex-basis:100%}#pic svg{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5)}.opt{min-height:calc(var(--u)*7)}}
+</style>
+<section id="game" hidden>
+  <div class="bar"><button class="quiet" id="quit">Quit</button><span id="where"></span><span id="tally"></span></div>
+  <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+  <div id="q"></div>
+  <div id="opts"></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+#end{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:calc(var(--u)*2.8)}
+#end .bulbs{align-self:stretch;position:absolute;left:calc(var(--u)*4.5);right:calc(var(--u)*4.5);top:calc(var(--u)*2)}
+#end .num{font-size:calc(var(--u)*15);line-height:.95}
+#end h2{font-size:calc(var(--u)*4.6);max-width:19em;line-height:1.12}
+#end p{font-size:calc(var(--u)*2.8)}
+#end div:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*2);align-items:center;margin-top:calc(var(--u)*1)}
+#end .quiet{font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*2.4)}
+</style>
+<section id="end" hidden>
+  <div class="bulbs" id="bulbs2" aria-hidden="true"></div>
+  <p id="endcat"></p>
+  <div class="num" id="score"></div>
+  <h2 id="verdict"></h2>
+  <div><button class="go" id="again">Another round</button><button class="quiet" id="other">Pick a new category</button></div>
+</section>
+
+<style>
+#join{display:grid;place-items:center}
+#join form{width:min(100%,calc(var(--u)*56));display:grid;gap:calc(var(--u)*1.6)}
+#join h2{font-size:calc(var(--u)*5.6)}
+#join label{font-size:calc(var(--u)*2.5);font-weight:700;display:grid;gap:calc(var(--u)*.6)}
+#join input{font:700 calc(var(--u)*4)/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;width:100%;padding:calc(var(--u)*.9) calc(var(--u)*1.6);border:0;border-radius:calc(var(--u)*1.2);background:var(--cream);color:var(--ink)}
+#jcode{letter-spacing:.3em}
+#jmsg{font-size:calc(var(--u)*2.5);min-height:2.6em;color:var(--gold);font-weight:700}
+#lobby{height:100%;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*30);grid-template-rows:auto minmax(0,1fr) auto;gap:calc(var(--u)*2) calc(var(--u)*4);padding-block:calc(var(--u)*3)}
+#lobby .info{display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+#lobby .info p{font-size:calc(var(--u)*2.5)}
+#lobcat{font-weight:700;color:var(--gold)}
+#code{font-size:calc(var(--u)*15);line-height:.95;letter-spacing:.06em}
+#how{max-width:22em;overflow-wrap:anywhere}
+#qr{background:#fff;border-radius:calc(var(--u)*1.6);overflow:hidden;width:calc(var(--u)*27);height:calc(var(--u)*27);justify-self:end}
+#qr svg{width:100%;height:100%;display:block}
+#who{grid-column:1/-1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*2.7);overflow:auto}
+#who span{background:var(--cream);color:var(--ink);font-weight:700;border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*2);height:max-content}
+#who em{font-style:normal}
+#lobby .two,#track .two{grid-column:1/-1}
+#track .two{justify-content:flex-end}
+.go:disabled{opacity:.45;cursor:default}
+#track,#board{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*3)}
+#track h2{font-size:calc(var(--u)*5.6)}
+#lanes,#ranks{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--rows,1),minmax(0,calc(var(--u)*6.4)));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*1) calc(var(--u)*3);align-content:center}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5em;gap:calc(var(--u)*1.6);align-items:center;font-size:calc(var(--u)*2.8)}
+.lane b,.rk b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane div{height:calc(var(--u)*2.8);border-radius:99px;background:#ffffff2b;overflow:hidden}
+.lane i{display:block;height:100%;border-radius:99px;background:#ff7a6b;transition:width .4s}
+.lane.fin i{background:#8fe39a}.lane span{text-align:right;white-space:nowrap}
+.c2 .lane,.c3 .lane{font-size:calc(var(--u)*2.2);grid-template-columns:6.5em minmax(0,1fr) 4.6em}
+#board h2{font-size:calc(var(--u)*8);text-align:center}
+#board>p{font-size:calc(var(--u)*2.7);text-align:center}
+#board .two{justify-content:center}
+.rk{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:calc(var(--u)*1.6);align-items:center;background:#ffffff1f;border-radius:calc(var(--u)*1.2);padding-inline:calc(var(--u)*1.6) calc(var(--u)*2.4);font-size:calc(var(--u)*2.9);font-weight:700}
+.rk em{font:400 1.15em/1 var(--big);text-align:center}.rk span{white-space:nowrap}
+.rk.first{background:var(--gold);color:var(--ink)}
+.rk.me{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--cream)}.rk.first.me{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--ink)}
+.c2 .rk{font-size:calc(var(--u)*2.5)}.c3 .rk{font-size:calc(var(--u)*2.1);gap:calc(var(--u)*.8);padding-inline:calc(var(--u)*1)}
+#board:has(.c2) .rk,#board:has(.c3) .rk{min-height:0}
+#wait{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4);align-items:flex-start}
+#wait h2{font-size:calc(var(--u)*7)}#wait p{font-size:calc(var(--u)*3)}
+@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qr{justify-self:start}#track,#board{height:auto}#lanes,#ranks{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
+</style>
+<section id="join" hidden><form id="joinform">
+  <h2>Join the game</h2>
+  <label>Code on the TV<input id="jcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
+  <label>Your name<input id="jname" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+  <p id="jmsg" aria-live="polite"></p>
+  <div class="two"><button class="go">I'm in</button><button class="quiet" type="button" id="jback">Back</button></div>
+</form></section>
+<section id="lobby" hidden>
+  <div class="info"><p id="lobcat"></p><div class="num" id="code"></div><p id="how"></p></div>
+  <div id="qr"></div>
+  <div id="who" aria-live="polite"></div>
+  <div class="two"><button class="go" id="race">Start</button><button class="quiet" id="lobback">Change category</button></div>
+</section>
+<section id="track" hidden>
+  <h2 id="trackh"></h2><div id="lanes"></div>
+  <div class="two"><button class="quiet" id="callit">Quit waiting, show the winner</button></div>
+</section>
+<section id="board" hidden>
+  <h2 id="winner"></h2><p id="brag"></p><div id="ranks"></div>
+  <div class="two" id="hostbtns"><button class="go" id="rematch">Another round</button><button class="quiet" id="alldone">All done</button></div>
+  <div class="two" id="phonenote"><span>Stay put for the next round.</span><button class="quiet" id="boardleave">Leave</button></div>
+</section>
+<section id="wait" hidden><h2 id="waith"></h2><p id="waitp" aria-live="polite"></p><button class="quiet" id="waitleave">Leave</button></section>
+
+<script>const BANK = {};</script>
+<script src="bank/password.js"></script>
+<script src="bank/pics.js"></script>
+<script src="bank/christmas.js"></script>
+<script src="bank/wv.js"></script>
+<script src="bank/movies.js"></script>
+<script src="bank/country.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="party.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const any = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- categories ----------
+// c = background, t = text, b/bt = letter badge. v = what we say at the end: perfect, good, okay, rough
+const CATS = {
+  christmas: { name: "Christmas movies", joke: "Mostly Clark. Sorry, everybody else.", c: "#a11f2c", t: "#fff6e3", b: "#a11f2c", bt: "#fff6e3",
+    v: ["Perfect! Clark would staple your name to the house.", "Nice! You get the real bonus, not the jelly.", "Half the lights came on. Somebody check the garage switch.", "You've been enrolled in the Jelly of the Month Club."],
+    art: '<path d="M8 22q42 26 84 0" fill="none" stroke="#10211c" stroke-width="4"/><g><rect x="17" y="28" width="12" height="11" fill="#10211c"/><path d="M23 38c13 0 15 14 10 24-3 6-6 10-10 16-4-6-7-10-10-16-5-10-3-24 10-24Z" fill="#ffcb3d"/></g><rect x="44" y="33" width="12" height="11" fill="#10211c"/><path d="M50 43c13 0 15 14 10 24-3 6-6 10-10 16-4-6-7-10-10-16-5-10-3-24 10-24Z" fill="#62c487"/><rect x="71" y="28" width="12" height="11" fill="#10211c"/><path d="M77 38c13 0 15 14 10 24-3 6-6 10-10 16-4-6-7-10-10-16-5-10-3-24 10-24Z" fill="#7fd0f0"/><path d="M18 46q-4 7 0 14M45 51q-4 7 0 14M72 46q-4 7 0 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>' },
+  wv: { name: "West Virginia history", joke: "You're from here. No excuses.", c: "#1c5f48", t: "#fff6e3", b: "#1c5f48", bt: "#fff6e3",
+    v: ["Perfect! They're putting your face on the Capitol dome.", "True Mountaineer. Go get yourself a pepperoni roll.", "Not bad. But have you been living in Ohio?", "Go hug a black bear and think about it. (Do not hug the bear.)"],
+    art: '<circle cx="66" cy="34" r="17" fill="#ffcb3d"/><path d="M2 84 30 34l14 22 12-15 42 43Z" fill="#7fb59a"/><path d="M30 34 20 52l7-3 5 5 6-7Z" fill="#fff6e3"/><path d="M2 84q22-24 46-12t50-8v20Z" fill="#0e3b2c"/>' },
+  movies: { name: "Name that movie", joke: "We've seen everything. Prove it.", c: "#f2b632", t: "#1c1a17", b: "#1c1a17", bt: "#ffcb3d",
+    v: ["Perfect! Somebody get this couch an Oscar.", "Two thumbs up! You stayed awake for most of them.", "You fell asleep in the middle, didn't you?", "Straight to the five dollar bin at Walmart."],
+    art: '<path d="M20 40h60l-8 52H28Z" fill="#fff6e3"/><path d="M20 40h12l4 52h-8ZM44 40h12v52H46ZM68 40h12l-8 52h-8Z" fill="#c22f2f"/><g fill="#fffdf5" stroke="#d9a13a" stroke-width="1.5"><circle cx="26" cy="34" r="11"/><circle cx="43" cy="26" r="12"/><circle cx="60" cy="25" r="12"/><circle cx="75" cy="34" r="11"/><circle cx="50" cy="36" r="12"/><circle cx="36" cy="14" r="9"/><circle cx="70" cy="10" r="8"/></g>' },
+  country: { name: "90s & 2000s country", joke: "Big hats. Bigger hair. Best songs.", c: "#23527f", t: "#fff6e3", b: "#23527f", bt: "#fff6e3",
+    v: ["Perfect! Somebody get this family a record deal.", "You earned the big belt buckle.", "You know the chorus and mumble the rest.", "Bless your heart. Were you a rap fan?"],
+    art: '<ellipse cx="50" cy="72" rx="48" ry="15" fill="#8a5a33"/><path d="M2 70q4-14 16-10 32 14 64 0 12-4 16 10-10 17-48 17T2 70Z" fill="#c98d55"/><path d="M24 64q4-40 14-44 7-2 12 5 5-7 12-5 10 4 14 44-26 12-52 0Z" fill="#d9a06a"/><path d="M50 25q5-7 12-5 10 4 14 44-9 4-18 5 4-26-8-44Z" fill="#b97c46"/><path d="M23 56q27 12 54 0v9q-27 12-54 0Z" fill="#5e2b22"/><path d="m50 58 2 4 5 .5-3.6 3.2 1 4.8-4.4-2.5-4.4 2.5 1-4.8L43 62.5l5-.5Z" fill="#ffcb3d"/>' },
+  mix: { name: "All mixed up", c: "#0f3d47", t: "#fff6e3", b: "#0f3d47", bt: "#fff6e3",
+    v: ["Perfect! Retire now. It's all downhill from here.", "Very impressive. Christopher may have to make these harder.", "Respectable. You may stay for dessert.", "That's okay. You're here for the food anyway."] }
+};
+const CHEER = ["Ding ding ding!", "Nailed it!", "Look at you go!", "That's a bulb!", "Yes ma'am!", "Too easy!"];
+const AWW = ["So close!", "Bless your heart.", "Nope, but we still love you.", "Well, shoot.", "Burned out a bulb."];
+const GLOW = ["#ffd34d", "#ff7a6b", "#8fe39a", "#86d8ff"];
+
+// ---------- saved stuff (which questions you've seen, round size, round in progress) ----------
+const KEY = "famtrivia-v1";
+let mem = { seen: {}, size: 10, mode: "tv", round: null, room: null, join: null };
+try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+
+const ALL = {};                       // key -> question
+for (const c of Object.keys(BANK)) for (const r of BANK[c]) {
+  const k = r[3] ? r[3] + r[1][0] : r[0];
+  ALL[k] = { k, cat: c, q: r[0], o: r[1], e: r[2], pic: r[3] };
+}
+
+// ---------- drawing ----------
+const segs = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map(x => x.segment) : Array.from(s);
+const picture = s => segs(s).map(g => PICS[g] || "").join("");
+let on = "";
+function show(id) { const same = on === id; on = id; for (const s of ["home", "cats", "game", "end", "join", "lobby", "track", "board", "wait"]) $(s).hidden = s !== id; if (!same) scrollTo(0, 0); }
+function paint(cat) { const c = CATS[cat] || CATS.mix, s = document.body.style; s.setProperty("--bg", c.c); s.setProperty("--on", c.t); s.setProperty("--badge", c.b); s.setProperty("--bt", c.bt); }
+function bulbs(el, r, at) {
+  el.style.setProperty("--w", r.keys.length > 30 ? 1.1 : r.keys.length > 12 ? 1.6 : 2.1);
+  el.innerHTML = r.keys.map((_, i) => `<i class="${r.res[i] === 1 ? "lit" : r.res[i] === 0 ? "out" : i === at ? "now" : ""}" style="--l:${GLOW[i % 4]}"></i>`).join("");
+}
+
+const NOPE = [["Nice try.", "That's not it. Santa saw that, by the way."], ["Still no.", "Quit guessing and go check on the rolls."], ["Nope.", "Have you tried asking Christopher nicely?"], ["Wrong again.", "At this rate we'll be ready by Easter."], ["Wow.", "And you think you're going to win at trivia?"]];
+let tries = 0;
+function gate(open) {
+  $("gate").hidden = !open; $("gate").className = ""; $("pw").value = ""; tries = 0;
+  $("gateh").textContent = "Hold it right there."; $("gatemsg").textContent = "Nobody plays until Christopher says so. What's the password?";
+  (open ? $("pw") : $("start")).focus({ preventScroll: true });
+}
+function unlock(e) {
+  e.preventDefault();
+  const tidy = s => s.trim().toLowerCase();
+  if (tidy($("pw").value) === tidy(PASSWORD)) { $("gate").hidden = true; $("pw").value = ""; return cats(); }
+  const [h, m] = NOPE[tries++ % NOPE.length]; $("gateh").textContent = h; $("gatemsg").textContent = m;
+  $("gate").className = ""; void $("gate").offsetWidth; $("gate").className = "no"; $("pw").value = ""; $("pw").focus();
+}
+
+const JOKE = $("joke").textContent;
+function home() { Party.close(); $("joke").textContent = JOKE; mem.round = null; save(); paint("mix"); show("home"); $("start").focus({ preventScroll: true }); }
+
+function cats() {
+  mem.round = null; save(); paint("mix"); show("cats");
+  $("modes").innerHTML = [["tv", "Play on the TV"], ["phones", "Race on phones"]].map(([m, l]) => `<button class="quiet ${mem.mode === m ? "on" : ""}" data-m="${m}" aria-pressed="${mem.mode === m}">${l}</button>`).join("");
+  $("sizes").innerHTML = [[5, "5"], [10, "10"], [20, "20"], [60, "60"]].map(([n, l]) => `<button class="quiet ${mem.size === n ? "on" : ""}" data-n="${n}" aria-pressed="${mem.size === n}">${l}</button>`).join("");
+}
+
+function begin(cat) {
+  const pool = Object.values(ALL).filter(q => cat === "mix" || q.cat === cat);
+  // questions you haven't seen come first
+  const keys = shuffle(shuffle(pool).sort((a, b) => (mem.seen[a.k] || 0) - (mem.seen[b.k] || 0)).slice(0, mem.size)).map(q => q.k);
+  if (mem.mode === "phones") return Party.open(cat, keys);
+  Party.close(); startRound(cat, keys);
+}
+// party = the phone race this round belongs to, if any
+function startRound(cat, keys, party) {
+  mem.round = { cat, keys, party: party || 0, i: 0, res: [], ms: 0, order: shuffle([0, 1, 2, 3]), pick: null };
+  save(); asked = Date.now(); ask();
+}
+let asked = Date.now();
+
+function ask() {
+  const r = mem.round, q = ALL[r.keys[r.i]], done = r.pick !== null, right = r.res.filter(x => x === 1).length;
+  paint(r.cat === "mix" ? q.cat : r.cat); show("game");
+  $("where").textContent = `${CATS[q.cat].name}: ${r.i + 1} of ${r.keys.length}`;
+  $("quit").textContent = r.party ? "Leave" : "Quit";
+  $("tally").textContent = `${right} right`;
+  bulbs($("bulbs"), r, r.i);
+  const box = $("q"); box.className = q.pic ? "p" : ""; box.style.setProperty("--fit", 1);
+  box.innerHTML = q.pic ? `<div id="pic" role="img" aria-label="Picture puzzle">${picture(q.pic)}</div><h2>${esc(q.q)}</h2>` : `<h2>${esc(q.q)}</h2>`;
+  for (let f = 1; f > .5 && box.scrollHeight > box.clientHeight + 1; f -= .06) box.style.setProperty("--fit", f);
+  $("opts").innerHTML = r.order.map((oi, n) => {
+    const cls = done ? (oi === 0 ? "yes" : oi === r.pick ? "no" : "") : "";
+    const mark = cls === "yes" ? "\u2713" : cls === "no" ? "\u2717" : "ABCD"[n];
+    return `<button class="opt ${cls}" data-o="${oi}" ${done ? "disabled" : ""}><em>${mark}</em><span>${esc(q.o[oi])}</span></button>`;
+  }).join("");
+  if (done) {
+    const last = r.i === r.keys.length - 1;
+    $("say").innerHTML = `<p><b>${esc(r.word)}</b>${esc(q.e)}</p><button class="go" id="next">${last ? (r.party ? "I'm done" : "See the score") : "Next"}</button>`;
+    $("next").onclick = next; $("next").focus({ preventScroll: true });
+    if (innerHeight > innerWidth) $("next").scrollIntoView({ block: "end" });
+  } else $("say").innerHTML = "";
+}
+
+function answer(oi) {
+  const r = mem.round; if (!r || r.pick !== null) return;
+  const k = r.keys[r.i];
+  r.pick = oi; r.res[r.i] = oi === 0 ? 1 : 0; r.word = any(oi === 0 ? CHEER : AWW);
+  r.ms = (r.ms || 0) + Math.min(Date.now() - asked, 600000);
+  mem.seen[k] = (mem.seen[k] || 0) + 1; save(); ask(); if (r.party) Party.say();
+}
+
+function next() {
+  const r = mem.round; if (!r || r.pick === null) return;
+  if (r.i === r.keys.length - 1) { r.over = true; save(); return r.party ? Party.done() : finish(); }
+  r.i++; r.pick = null; r.order = shuffle([0, 1, 2, 3]); save(); asked = Date.now(); ask();
+}
+
+function finish() {
+  const r = mem.round, n = r.keys.length, c = r.res.filter(x => x === 1).length, p = c / n;
+  paint(r.cat); show("end"); bulbs($("bulbs2"), r, -1);
+  $("endcat").textContent = CATS[r.cat].name;
+  $("score").textContent = `${c} out of ${n}`;
+  $("verdict").textContent = CATS[r.cat].v[p === 1 ? 0 : p >= .7 ? 1 : p >= .4 ? 2 : 3];
+  $("again").focus({ preventScroll: true });
+}
+
+// ---------- buttons and keys ----------
+$("tiles").innerHTML = ["christmas", "wv", "movies", "country"].map(k => { const c = CATS[k];
+  return `<button class="tile" data-c="${k}" style="--c:${c.c};--t:${c.t}"><div><b>${esc(c.name)}</b><span>${esc(c.joke)}</span></div><svg viewBox="0 0 100 100" aria-hidden="true">${c.art}</svg></button>`; }).join("");
+$("tiles").onclick = e => { const b = e.target.closest("[data-c]"); if (b) begin(b.dataset.c); };
+$("sizes").onclick = e => { const b = e.target.closest("[data-n]"); if (b) { mem.size = +b.dataset.n; cats(); } };
+$("opts").onclick = e => { const b = e.target.closest("[data-o]"); if (b) answer(+b.dataset.o); };
+$("start").onclick = () => gate(true); $("never").onclick = () => gate(false); $("gate").querySelector("form").onsubmit = unlock;
+$("other").onclick = cats;
+$("quit").onclick = e => mem.round && mem.round.party ? Party.leave(e.currentTarget) : cats();
+$("joinbtn").onclick = () => Party.form("");
+$("modes").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mem.mode = b.dataset.m; cats(); } };
+$("toHome").onclick = home; $("mix").onclick = () => begin("mix"); $("again").onclick = () => begin(mem.round.cat);
+const full = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch (e) {} };
+$("full").onclick = full; if (!document.documentElement.requestFullscreen) $("full").hidden = true;
+addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!$("gate").hidden) { if (e.key === "Escape") gate(false); return; }
+  const k = e.key.toLowerCase(), r = mem.round;
+  if (e.target.tagName === "INPUT") return;
+  if (k === "f") return full();
+  if ($("game").hidden || !r || !$("join").hidden) return;
+  const n = "1234".includes(k) ? +k - 1 : "abcd".indexOf(k);
+  if (k.length === 1 && n >= 0 && r.pick === null) answer(r.order[n]);
+  else if (k === "arrowright" || k === "pagedown") { e.preventDefault(); next(); }
+});
+
+// ---------- the poster: stars, pines and way too many lights ----------
+$("stars").innerHTML = Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 397) % 1600}" cy="${(i * 173) % 400}" r="${1.5 + i % 3}" opacity="${.5 + (i % 5) / 10}"/>`).join("");
+$("pines").innerHTML = [[1530, 790, 1.5], [1480, 720, .8], [1585, 700, .7]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="-12" width="16" height="22" fill="#44302f"/><path d="M0-190 34-128H18l34 56H30l36 62H-66l36-62h-22l34-56h-16Z" fill="#1f5a48"/><path d="M0-190 34-128H18l34 56H30l36 62H10Z" fill="#14463a"/><path d="M0-190 20-154q-20 12-40 0ZM-40-92l14-20q26 14 52 0l14 20q-40 16-80 0Z" fill="#f4faf8"/></g>`).join("");
+{ const pts = [], line = (x1, y1, x2, y2, n) => { for (let i = 0; i <= n; i++) pts.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]); };
+  line(950, 580, 1210, 412, 17); line(1225, 420, 1470, 580, 16); line(990, 584, 1430, 584, 25); line(990, 600, 990, 770, 9); line(1430, 600, 1430, 770, 9);
+  line(1012, 610, 1120, 610, 6); line(1300, 610, 1408, 610, 6); line(1012, 630, 1012, 710, 4); line(1120, 630, 1120, 710, 4); line(1300, 630, 1300, 710, 4); line(1408, 630, 1408, 710, 4); line(1158, 632, 1262, 632, 6); line(1158, 650, 1158, 770, 7); line(1262, 650, 1262, 770, 7);
+  $("lights").innerHTML = pts.map(([x, y], i) => `<circle class="tw ${"abc"[i % 3]}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="5.5" fill="${GLOW[i % 4]}"/>`).join(""); }
+
+// pick up where you left off after a refresh
+Party.setup({ mem, save, show, paint, CATS, ALL, esc, home, cats, startRound });
+const back = Party.resume(), r = mem.round;
+if (back !== true) { if (r && r.keys && r.keys.every(k => ALL[k]) && (back === "round" || !r.party)) { r.over ? finish() : ask(); } else home(); }
+if (document.fonts) document.fonts.ready.then(() => { if (!$("game").hidden) ask(); });
+addEventListener("resize", () => { if (!$("game").hidden) ask(); });
+if ("serviceWorker" in navigator && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

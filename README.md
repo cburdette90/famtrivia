@@ -1,0 +1,40 @@
+# Family Trivia
+
+Brought to you by Christopher. A big-screen trivia game for the family, made to cast to the TV.
+
+240 multiple choice questions, 60 each:
+
+- Christmas movies (mostly Christmas Vacation)
+- West Virginia history
+- Name that movie
+- 90s & 2000s country
+
+Rounds are 5, 10, 20 or 60 questions. New questions come up before ones you've already seen.
+
+## Playing on the TV
+
+Open it in Chrome, hit **Full screen** (or press `F`), and cast the tab or screen. Click answers with the mouse, or press `1`-`4` or `A`-`D`. `Enter` or the right arrow goes to the next question.
+
+## Racing on phones
+
+Pick **Race on phones**, then a category. The TV shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. When everyone's done, the TV and the phones show who won. Ties go to the faster player.
+
+Players don't need the password, just the code. Keep the TV browser open the whole time, since it's running the game. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
+
+## Password
+
+The Start button asks for a password. It's in `bank/password.js`, so change it there. It keeps the family from starting early, not hackers out: anyone who digs through the code can read it.
+
+## Changing questions
+
+Questions are in `bank/`, one file per category. Each line is:
+
+`["question", ["right answer", "wrong", "wrong", "wrong"], "funny line shown after"]`
+
+The first answer is always the right one. The app shuffles them on screen. To use a new emoji in a picture puzzle, it also needs an entry in `bank/pics.js`.
+
+## Hosting
+
+GitHub Pages: Settings > Pages > Deploy from a branch > main. Works offline after the first load.
+
+Picture puzzle art is [Twemoji](https://github.com/jdecked/twemoji), CC BY 4.0.

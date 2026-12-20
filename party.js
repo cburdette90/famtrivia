@@ -1,0 +1,224 @@
+// Phone mode. The TV (host) makes a 4 digit code, phones join with it, everybody gets the same
+// questions, and the TV shows who won. Phones talk straight to the TV's browser using PeerJS.
+// Each phone sends its whole status every couple of seconds, so a phone that naps just catches up.
+const Party = (() => {
+  const $ = id => document.getElementById(id);
+  const PRE = "famtrivia-cb90-", HOURS4 = 4 * 3600e3;
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, Math.floor(+n) || 0));
+  let app;                                  // { mem, save, show, paint, CATS, ALL, esc, shuffle, any, bulbs, startRound, home, cats }
+  let peer = null, timer = null, awake = null;
+  const options = () => Object.assign({ debug: 0 }, window.PEER_OPTIONS || {});
+  const stayAwake = async () => { try { if (navigator.wakeLock && document.visibilityState === "visible") awake = await navigator.wakeLock.request("screen"); } catch (e) {} };
+  const rank = ps => ps.slice().sort((a, b) => b.score - a.score || a.ms - b.ms);
+  const names = ps => ps.map(p => p.name).join(", ");
+
+  // ================= TV side =================
+  const conns = new Map();                  // player id -> connection
+  let onStage = false, opened = false, status = "";
+  const room = () => app.mem.room;
+  const players = () => Object.values(room().players);
+  const state = () => { const r = room(); return { phase: r.phase, gid: r.gid, cat: r.cat, n: r.keys.length, keys: r.phase === "play" ? r.keys : [], players: players() }; };
+  const tell = () => { const s = state(); conns.forEach(c => { if (c.open) c.send(s); }); };
+  const newCode = () => String(1000 + Math.floor(Math.random() * 9000));
+
+  function open(cat, keys) {
+    const m = app.mem; m.round = null;
+    if (!m.room) m.room = { code: newCode(), players: {} };
+    Object.assign(m.room, { t: Date.now(), gid: Date.now(), phase: "lobby", cat, keys });
+    for (const p of players()) Object.assign(p, { done: 0, score: 0, ms: 0, over: false });
+    app.save(); onStage = true; listen(); drawHost(); tell(); stayAwake();
+  }
+
+  function listen() {
+    if (peer && !peer.destroyed) return;
+    status = "Getting the code ready...";
+    if (!window.Peer) { status = "Phone mode didn't load. Refresh and try again."; return; }
+    const me = peer = new Peer(PRE + room().code, options());
+    me.on("open", () => { opened = true; status = ""; if (onStage) drawHost(); });
+    me.on("connection", c => {
+      c.on("data", d => hear(c, d));
+      c.on("close", () => conns.forEach((v, k) => { if (v === c) conns.delete(k); }));
+      c.on("error", () => {});
+    });
+    me.on("disconnected", () => setTimeout(() => { if (peer === me && !me.destroyed) me.reconnect(); }, 2000));
+    me.on("error", e => {
+      if (e.type === "unavailable-id" && !opened && !players().length) room().code = newCode(), app.save();
+      else if (e.type !== "unavailable-id") status = "Can't reach the phone hookup. Check the internet. If this is the preview inside Claude, use the GitHub link instead.";
+      if (onStage) drawHost();
+      if (["unavailable-id", "network", "server-error", "socket-error", "socket-closed"].includes(e.type)) setTimeout(() => {
+        if (peer !== me || !room()) return; me.destroy(); peer = null; listen(); }, 2500);
+    });
+  }
+
+  function hear(c, d) {
+    const r = room(); if (!r || !d || typeof d.pid !== "string" || d.pid.length > 40) return;
+    const id = "p" + d.pid; let p = r.players[id], changed = false;
+    if (d.bye) { if (p) { delete r.players[id]; conns.delete(id); changed = true; } }
+    else {
+      conns.set(id, c);
+      if (!p) {
+        if (players().length >= 24) return;
+        let name = String(d.name || "").trim().slice(0, 12) || "Mystery guest", base = name, k = 2;
+        while (players().some(x => x.name.toLowerCase() === name.toLowerCase())) name = base + " " + k++;
+        p = r.players[id] = { id, name, done: 0, score: 0, ms: 0, over: false }; changed = true;
+      }
+      if (d.gid === r.gid && r.phase === "play") {
+        const done = clamp(d.done, 0, r.keys.length), score = clamp(d.score, 0, done), over = !!d.over && done === r.keys.length;
+        if (done !== p.done || score !== p.score || over !== p.over) { Object.assign(p, { done, score, over, ms: clamp(d.ms, 0, 1e9) }); changed = true; }
+      }
+    }
+    if (r.phase === "play" && players().length && players().every(x => x.over)) r.phase = "end", changed = true;
+    if (changed) { app.save(); tell(); if (onStage) drawHost(); } else if (c.open) c.send(state());
+  }
+
+  function drawHost() {
+    const r = room(), { CATS, esc } = app, ps = players(); app.paint("mix");
+    if (r.phase === "lobby") {
+      app.show("lobby");
+      $("lobcat").textContent = `${CATS[r.cat].name}, ${r.keys.length} questions`;
+      $("code").textContent = opened && !status ? r.code : "....";
+      const url = location.origin + location.pathname;
+      $("how").innerHTML = status ? esc(status) : `Point your phone camera at the square, or go to <b>${esc((location.host + location.pathname).replace(/\/(index\.html)?$/, ""))}</b> and tap "Join with a code".`;
+      if (opened && window.qrcode && $("qr").dataset.c !== r.code) { const q = qrcode(0, "M"); q.addData(url + "#" + r.code); q.make(); $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 8 }); $("qr").dataset.c = r.code; }
+      $("qr").hidden = !opened;
+      $("who").innerHTML = ps.length ? ps.map(p => `<span>${esc(p.name)}</span>`).join("") : "<em>Nobody yet. Somebody go find Grandpa's glasses.</em>";
+      $("race").disabled = !ps.length; $("race").textContent = ps.length > 1 ? `Start with ${ps.length} players` : "Start";
+    } else if (r.phase === "play") {
+      app.show("track");
+      const left = ps.filter(p => !p.over);
+      $("trackh").textContent = left.length === 1 && ps.length > 1 ? `Everybody's waiting on ${left[0].name}.` : "And they're off!";
+      lanes($("lanes"), ps, p => `<div class="lane ${p.over ? "fin" : ""}"><b>${esc(p.name)}</b><div><i style="width:${p.done / r.keys.length * 100}%"></i></div><span>${p.over ? "Done!" : p.done + " of " + r.keys.length}</span></div>`);
+    } else board(ps, r.keys.length, null);
+  }
+  const lanes = (el, ps, f) => { el.className = ps.length > 12 ? "c3" : ps.length > 5 ? "c2" : ""; el.style.setProperty("--rows", Math.ceil(ps.length / (ps.length > 12 ? 3 : ps.length > 5 ? 2 : 1)) || 1); el.innerHTML = ps.map(f).join(""); };
+
+  function board(list, n, mine) {
+    const ps = rank(list), { esc } = app, [a, b] = ps, last = ps[ps.length - 1];
+    app.paint("mix"); app.show("board");
+    $("winner").textContent = a ? `${a.name} wins!` : "Nobody finished.";
+    $("brag").textContent = !a ? "" : b && a.score === b.score ? `Tied with ${b.name}, but ${a.name} was faster.` : ps.length > 2 ? `Bragging rights till next Christmas. ${last.name} has dish duty.` : "Bragging rights till next Christmas.";
+    lanes($("ranks"), ps, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.id === mine ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${p.score} of ${n}</span></div>`);
+    $("hostbtns").hidden = mine !== null; $("phonenote").hidden = mine === null;
+  }
+
+  function close() {
+    onStage = false; if (!room()) return;
+    conns.forEach(c => { try { c.send({ phase: "closed" }); } catch (e) {} });
+    const p = peer; peer = null; opened = false; conns.clear(); app.mem.room = null; app.save();
+    if (p) setTimeout(() => p.destroy(), 400);
+  }
+
+  // ================= phone side =================
+  let conn = null, last = 0, got = null, lost = false, dialed = 0, shown = "";
+  const join = () => app.mem.join;
+
+  function form(code) {
+    app.paint("mix"); app.show("join"); $("jcode").value = code || ""; $("jname").value = app.mem.name || ""; $("jmsg").textContent = "";
+    $(code ? "jname" : "jcode").focus({ preventScroll: true });
+  }
+  function submit(e) {
+    e.preventDefault();
+    const code = $("jcode").value.replace(/\D/g, ""), name = $("jname").value.trim().slice(0, 12);
+    if (code.length !== 4) return void ($("jmsg").textContent = "The code is 4 numbers. It's on the TV.");
+    if (!name) return void ($("jmsg").textContent = "We need a name so we know who to make fun of.");
+    const m = app.mem; m.name = name; m.round = null;
+    m.join = { code, name, pid: Math.random().toString(36).slice(2) + Date.now().toString(36), t: Date.now(), ok: false };
+    app.save(); $("jmsg").textContent = "Knocking on the door..."; enter();
+  }
+  function enter() { got = null; shown = ""; last = dialed = Date.now(); dial(); clearInterval(timer); timer = setInterval(beat, 2000); stayAwake(); }
+  function dial() {
+    const j = join(); if (!j) return; dialed = Date.now();
+    if (!window.Peer) return fail("Phone mode didn't load. Refresh and try again.");
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    const call = () => {
+      const c = conn = peer.connect(PRE + j.code, { serialization: "json", reliable: true }); if (!c) return;
+      c.on("open", () => { if (c === conn) say(); });
+      c.on("data", d => { if (c === conn) take(d); });
+      c.on("error", () => {});
+    };
+    if (peer && !peer.destroyed && peer.open) return call();
+    if (peer) { const old = peer; peer = null; old.destroy(); }
+    const me = peer = new Peer(options());
+    me.on("open", () => { if (me === peer) call(); });
+    me.on("error", e => {
+      if (me !== peer || !join()) return;
+      if (e.type === "peer-unavailable") { if (!join().ok) fail("No game with that code. Check the TV and try again."); }
+      else if (!join().ok && e.type !== "webrtc") fail("Can't connect. Get on the house wifi and try again.");
+    });
+  }
+  function fail(msg) { stop(); app.mem.join = null; app.save(); form($("jcode").value); $("jmsg").textContent = msg; }
+  function stop() { clearInterval(timer); timer = null; const p = peer; peer = null; conn = null; if (p) setTimeout(() => p.destroy(), 300); }
+  function beat() {
+    if (!join()) return;
+    if (conn && conn.open) say();
+    const quiet = Date.now() - last;
+    if (!join().ok && quiet > 15000) return fail("Couldn't get in. Get on the house wifi and try again.");
+    if (quiet > 7000 && Date.now() - dialed > 7000) dial();
+    if (lost !== quiet > 7000) { lost = quiet > 7000; shown = ""; if (got && !$("wait").hidden) wait(); }
+  }
+  function say() {
+    const j = join(), r = app.mem.round; if (!j || !conn || !conn.open) return;
+    const mine = r && r.party ? { gid: r.party, done: r.res.length, score: r.res.filter(x => x === 1).length, ms: r.ms || 0, over: !!r.over } : {};
+    conn.send(Object.assign({ pid: j.pid, name: j.name }, mine));
+  }
+  function take(d) {
+    if (!d || !join() || !["lobby", "play", "end", "closed"].includes(d.phase)) return;
+    last = Date.now(); const j = join(), m = app.mem;
+    if (!j.ok) { j.ok = true; j.t = last; app.save(); }
+    if (d.phase === "closed") { stop(); m.join = m.round = null; app.save(); app.home(); $("joke").textContent = "That's a wrap. Thanks for playing! Now go help with the dishes."; return; }
+    got = { phase: d.phase, gid: d.gid, n: clamp(d.n, 0, 240), players: (Array.isArray(d.players) ? d.players : []).slice(0, 24).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 18), score: clamp(p.score, 0, 240), ms: clamp(p.ms, 0, 1e9), over: !!p.over })) };
+    const r = m.round, me = "p" + j.pid;
+    if (d.phase === "play" && (!r || r.party !== d.gid)) {
+      const keys = (Array.isArray(d.keys) ? d.keys : []).filter(k => app.ALL[k]);
+      if (keys.length && keys.length === got.n) return app.startRound(d.cat in app.CATS ? d.cat : "mix", keys, d.gid);
+    }
+    if (d.phase === "play" && r && !r.over) return;
+    if (d.phase !== "play" && r) { m.round = null; app.save(); }
+    const key = JSON.stringify([got, lost]); if (key === shown) return; shown = key;
+    if (d.phase === "end") board(got.players, got.n, me); else wait();
+  }
+  function wait() {
+    const j = join(), r = app.mem.round; app.paint("mix"); app.show("wait");
+    const others = got ? got.players.filter(p => p.id !== "p" + j.pid) : [];
+    if (r && r.over) {
+      const slow = others.filter(p => !p.over);
+      $("waith").textContent = `You got ${r.res.filter(x => x === 1).length} of ${r.keys.length}`;
+      $("waitp").textContent = slow.length ? `Keep a straight face. Still playing: ${names(slow)}.` : "Adding it all up...";
+    } else {
+      $("waith").textContent = `You're in, ${j.name}!`;
+      $("waitp").textContent = (others.length ? `Also here: ${names(others)}. ` : "") + "Watch the TV. It starts when Christopher says so.";
+    }
+    if (lost) $("waitp").textContent = "Lost the TV for a second. Hang on, trying again...";
+  }
+  function leave(b) {
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; const t = b.textContent; b.textContent = "Sure?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = t; }, 3000); return; }
+    if (conn && conn.open) conn.send({ pid: join().pid, bye: 1 });
+    stop(); app.mem.join = app.mem.round = null; app.save(); app.home();
+  }
+
+  function setup(a) {
+    app = a;
+    $("joinform").onsubmit = submit; $("jback").onclick = () => app.home();
+    $("race").onclick = () => { const r = room(); r.phase = "play"; r.t = Date.now(); for (const k of r.keys) app.mem.seen[k] = (app.mem.seen[k] || 0) + 1; app.save(); tell(); drawHost(); };
+    $("callit").onclick = () => { room().phase = "end"; app.save(); tell(); drawHost(); };
+    $("rematch").onclick = $("lobback").onclick = () => { onStage = false; app.cats(); };
+    $("alldone").onclick = () => app.home();
+    $("waitleave").onclick = $("boardleave").onclick = e => leave(e.currentTarget);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !(room() || join())) return; stayAwake(); if (join()) { beat(); if (!conn || !conn.open) dial(); } });
+    addEventListener("hashchange", () => { const c = linkCode(); if (c && !room()) form(c); });
+  }
+  const linkCode = () => (location.hash.match(/^#(\d{4})$/) || [])[1];
+  // after a refresh: get back in the game you were in
+  function resume() {
+    const m = app.mem, code = linkCode();
+    if (m.room && Date.now() - m.room.t < HOURS4) { onStage = true; listen(); drawHost(); stayAwake(); return true; }
+    m.room = null;
+    if (m.join && m.join.ok && Date.now() - m.join.t < HOURS4 && (!code || code === m.join.code)) {
+      if (!(m.round && m.round.party && !m.round.over)) { got = null; wait(); }
+      const keep = m.round && m.round.party && !m.round.over; enter(); return keep ? "round" : true;
+    }
+    m.join = null; if (code) { m.round = null; form(code); return true; }
+    return false;
+  }
+  return { setup, open, close, form, resume, leave, done: () => { shown = ""; say(); wait(); }, say: () => say() };
+})();
