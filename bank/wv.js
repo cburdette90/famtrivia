@@ -101,7 +101,7 @@ BANK.wv = [
 ["Who sang \"Lean on Me\" and came from Slab Fork?", ["Bill Withers", "Marvin Gaye", "Ray Charles", "Lionel Richie"], "Best neighbor advice ever recorded."],
 ["Which country singer from Cross Lanes sang about eighteen wheels?", ["Kathy Mattea", "Reba McEntire", "Lorrie Morgan", "Patty Loveless"], "And a dozen roses. He finally came home."],
 ["Which author born in Hillsboro wrote The Good Earth?", ["Pearl S. Buck", "Mark Twain", "Homer Hickam", "Harper Lee"], "Won the Nobel Prize. No big deal."],
-["What was Mr. Hatfield's famous nickname?", ["Devil Anse", "Big Daddy", "Wild Bill", "Papaw"], "And he was the friendly one."],
+["What was Mr. Hatfield's famous nickname?", ["Devil Anse", "Big Daddy", "Wild Bill", "Pappy"], "And he was the friendly one."],
 ["Which U.S. senator from West Virginia also played the fiddle?", ["Robert C. Byrd", "John F. Kennedy", "Jay Rockefeller", "Henry Clay"], "If a building has a name on it, it's probably his."],
 ["Who was Mother Jones?", ["A fighter for coal miners", "The first governor's wife", "A pie baker", "John Henry's mom"], "Little old lady. Do not cross her."],
 ["What did the miners at Blair Mountain in 1921 want?", ["A union", "More snow", "A bigger truck", "Free biscuits"], "Biggest labor uprising in American history. Right here."],

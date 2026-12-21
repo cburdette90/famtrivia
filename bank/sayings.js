@@ -53,7 +53,7 @@ BANK.sayings = [
 ["What are \"vittles\"?", ["Food", "Small bugs", "Babies", "Pants"], "Come and get 'em."],
 ["What is a \"haint\"?", ["A ghost", "A hat", "A headache", "A hint"], "Ain't, but spooky."],
 ["If it's \"airish\" out, what is it?", ["Chilly", "Stinky", "Sunny", "Foggy"], "Go get your toboggan."],
-["Papaw says he'll do it \"directly.\" When will he do it?", ["Sometime. Maybe", "Right this second", "Yesterday", "At 3 o'clock"], "Do not hold your breath."],
+["Pappy says he'll do it \"directly.\" When will he do it?", ["Sometime. Maybe", "Right this second", "Yesterday", "At 3 o'clock"], "Do not hold your breath."],
 ["What does \"pert near\" mean?", ["Almost", "Too close", "Pretty", "Never"], "We're pert near done with this round."],
 ["If your room needs \"redded up,\" what does it need?", ["Cleaned", "Painted red", "Burned down", "More furniture"], "Company's coming. Shove it in the closet."],
 ["What are \"young'uns\"?", ["Kids", "Onions", "Puppies", "New shoes"], "Loud. Sticky. Ours."],

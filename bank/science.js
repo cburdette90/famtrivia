@@ -41,7 +41,7 @@ BANK.science = [
 ["What layer of the Earth do we live on?", ["The crust", "The core", "The mantle", "The filling"], "Same as pie. We got the plain part."],
 ["What kind of rock forms when lava cools?", ["Igneous", "Sedimentary", "Metamorphic", "Hard"], "Igneous is bliss."],
 ["Coal, oil and natural gas are all called what?", ["Fossil fuels", "Minerals", "Precious metals", "Solar power"], "Anybody from here gets this one for free."],
-["What do we call the hardened remains of dinosaurs?", ["Fossils", "Magnets", "Crystals", "Leftovers"], "No, Papaw doesn't count."],
+["What do we call the hardened remains of dinosaurs?", ["Fossils", "Magnets", "Crystals", "Leftovers"], "No, Pappy doesn't count."],
 ["What does a paleontologist study?", ["Fossils", "Weather", "Stars", "Bugs"], "The job every six year old wants."],
 ["What does a meteorologist study?", ["Weather", "Meteors", "Rocks", "Fish"], "Wrong half the time and still gets paid."],
 // ---- plants and animals ----
