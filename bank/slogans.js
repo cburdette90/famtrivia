@@ -30,7 +30,7 @@ BANK.slogans = [
 ["What chips say \"Betcha can't eat just one\"?", ["Lay's", "Doritos", "Pringles", "Fritos"], "Challenge accepted, and lost."],
 ["\"Once you pop, the fun don't stop.\" What is it?", ["Pringles", "Pop-Tarts", "Popcorn", "Pepsi"], "It stops when your hand gets stuck in the can."],
 ["What waffles did you have to \"leggo\" of?", ["Eggo", "Aunt Jemima", "Waffle House", "Bisquick"], "Brothers have fought over less."],
-["What soup is \"Mmm mmm good\"?", ["Campbell's", "Progresso", "Lipton", "Swanson"], "It's in every casserole Mamaw ever made."],
+["What soup is \"Mmm mmm good\"?", ["Campbell's", "Progresso", "Lipton", "Swanson"], "It's in every casserole Granny ever made."],
 ["\"With a name like\" what, \"it has to be good\"?", ["Smucker's", "Welch's", "Skippy", "Knott's"], "Fun to say with peanut butter in your mouth."],
 ["\"Choosy moms choose\" what?", ["Jif", "Skippy", "Peter Pan", "Nutella"], "Our moms chose whatever was on sale."],
 ["What cookies are \"milk's favorite cookie\"?", ["Oreo", "Chips Ahoy!", "Nutter Butter", "Fig Newtons"], "Santa agrees. He's been clear about it."],
