@@ -2,16 +2,20 @@
 
 Brought to you by Christopher. A big-screen trivia game for the family, made to cast to the TV.
 
-340 multiple choice questions. 60 each:
+880 multiple choice questions. 100 each:
 
 - Christmas movies (mostly Christmas Vacation)
 - West Virginia history
 - Name that movie
 - 90s & 2000s country
+- Math (the basics, plus some PEMDAS)
+- Grade school science
 
-Plus 100 general trivia questions for adults, which stay out of "Mix it all up".
+States & capitals has 140: 50 where the map lights up a state and you name it, 50 capitals, and 40 odds and ends.
 
-Rounds are 5, 10, 20 or 60 questions. New questions come up before ones you've already seen.
+Plus 140 general trivia questions for adults, which stay out of "Mix it all up".
+
+Rounds are 5, 10, 20 or 60 questions. Questions nobody has seen come up first, and after that the ones that have been gone the longest. When phones join a race, they share what they've already been asked, so switching from the laptop to a phone doesn't start the questions over.
 
 ## Playing on the TV
 
@@ -27,7 +31,7 @@ After the password, pick one:
 
 For the races, the screen shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. Ties go to the faster player. Players don't need the password, just the code.
 
-The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and clear it. Use the same name every round.
+The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and clear it. Use the same name every round. The leader wears the crown.
 
 Keep the browser that started the game open the whole time. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
 
@@ -41,7 +45,9 @@ Questions are in `bank/`, one file per category. Each line is:
 
 `["question", ["right answer", "wrong", "wrong", "wrong"], "funny line shown after"]`
 
-The first answer is always the right one. The app shuffles them on screen. To use a new emoji in a picture puzzle, it also needs an entry in `bank/pics.js`.
+The first answer is always the right one. The app shuffles them on screen. To use a new emoji in a picture puzzle, it also needs an entry in `bank/pics.js`. Map questions end with `"map:WV"` (the state to light up).
+
+The one-liners on the front page and the join screen are the `JOKES` and `LOBBY` lists in `index.html`. The leaderboard comments are `JABS` and `REIGN` in `party.js`.
 
 ## Hosting
 

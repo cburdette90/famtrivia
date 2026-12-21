@@ -6,7 +6,7 @@ const Party = (() => {
   const $ = id => document.getElementById(id);
   const PRE = "famtrivia-cb90-", HOURS4 = 4 * 3600e3;
   const clamp = (n, a, b) => Math.min(b, Math.max(a, Math.floor(+n) || 0));
-  let app;                                  // { mem, save, show, paint, CATS, ALL, esc, shuffle, any, bulbs, startRound, home, cats }
+  let app;                                  // { mem, save, show, paint, CATS, ALL, esc, shuffle, any, bulbs, startRound, home, cats, pick, saw, LOBBY }
   let peer = null, timer = null, awake = null;
   const options = () => Object.assign({ debug: 0 }, window.PEER_OPTIONS || {});
   const stayAwake = async () => { try { if (navigator.wakeLock && document.visibilityState === "visible") awake = await navigator.wakeLock.request("screen"); } catch (e) {} };
@@ -65,13 +65,26 @@ const Party = (() => {
       e.pts += p.score; if (!i && p.score) e.wins++;
     });
   }
+  // the leader gets a crown, everybody gets a comment. Picked from the totals, so every screen shows the same ones.
+  const CROWN = '<svg viewBox="0 0 100 80" role="img" aria-label="Leader"><path d="M10 62 4 18l25 20L50 6l21 32 25-20-6 44Z" fill="#a11f2c" stroke="#1c1a17" stroke-width="4" stroke-linejoin="round"/><path d="M10 62h80v14H10Z" fill="#a11f2c" stroke="#1c1a17" stroke-width="4" stroke-linejoin="round"/><g fill="#fff6e3"><circle cx="30" cy="69" r="4"/><circle cx="50" cy="69" r="4"/><circle cx="70" cy="69" r="4"/><circle cx="50" cy="42" r="6"/></g></svg>';
+  const JABS = {
+    top: ["Already insufferable", "Has a speech ready", "Do not make eye contact", "Would like a parade", "Peaked tonight", "Expects a throne"],
+    second: ["First loser", "Demanding a recount", "Blames the phone", "So close it hurts", "Not mad. Totally fine."],
+    mid: ["Here for the snacks", "Was told there'd be pie", "Guessing with confidence", "Says it's rigged", "Quietly dangerous", "Thought this was bingo", "Just happy to be invited", "Phone was upside down"],
+    last: ["On dish duty", "Great personality, though", "Somebody has to hold it down", "There's always next Christmas", "Needs a hug and a hint"]
+  };
+  const REIGN = [n => `All hail ${n}. Bow on your way to the kitchen.`, n => `${n} gets the recliner until further notice.`, n => `Somebody please beat ${n} before this gets worse.`, n => `${n} has mentioned this four times already.`, n => `${n} would like to be served pie first.`, n => `${n} is in charge. We're all worried.`];
+  const seed = t => t.reduce((s, p) => s + p.pts + p.wins * 7, 0);
+  const jab = (t, i) => { const L = !i ? JABS.top : i === 1 ? JABS.second : i === t.length - 1 ? JABS.last : JABS.mid; return L[(seed(t) + i) % L.length]; };
+  const reign = t => REIGN[seed(t) % REIGN.length](t[0].name);
+  const totalRow = (t, my) => (p, i) => `<div class="rk ${i ? "" : "first"} ${p.name === my ? "me" : ""}"><em>${!i && p.wins ? CROWN : i + 1}</em><b>${app.esc(p.name)}<u>${jab(t, i)}</u></b><span>${wins(p.wins)}<small>${p.pts} right</small></span></div>`;
   const wins = n => n + `<i> ${n === 1 ? "win" : "wins"}</i>`;
   function standings() {
     const t = totals(); app.paint("mix"); app.show("stand");
     $("standh").textContent = t.length ? "Leaderboard" : "No winners yet";
-    $("standp").textContent = t.length ? `${app.mem.races || 1} ${app.mem.races > 1 ? "rounds" : "round"} so far. Most wins is on top, then most right answers.` : "Play a race and the winners show up here.";
+    $("standp").textContent = t.length ? `${app.mem.races || 1} ${app.mem.races > 1 ? "rounds" : "round"} so far. ${reign(t)}` : "Play a race and the winners show up here. Right now everybody's tied for last.";
     $("standclear").hidden = !t.length;
-    lanes($("standlist"), t, (p, i) => `<div class="rk ${i ? "" : "first"}"><em>${i + 1}</em><b>${app.esc(p.name)}</b><span>${wins(p.wins)}<small>${p.pts} right</small></span></div>`, 6, 16);
+    lanes($("standlist"), t, totalRow(t), 6, 16);
   }
 
   function listen() {
@@ -95,8 +108,23 @@ const Party = (() => {
     });
   }
 
+  // Phones bring along what they've already been asked, so a race doesn't repeat questions from somebody else's game.
+  // Sent as { short code for the question: minutes since 1970 } in small batches. The race picks its questions at Start.
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  let codes = null;
+  function learn(saw) {
+    codes = codes || new Map(Object.keys(app.ALL).map(k => [hash(k), k])); const w = app.mem.when, now = Date.now();
+    for (const [h, t] of Object.entries(saw).slice(0, 400)) { const k = codes.get(h), at = Math.min(now, clamp(t, 0, 1e9) * 60000 || 1); if (k && at > (w[k] || 0)) w[k] = at; }
+    app.save();
+  }
+  function sendSeen(c, j) {
+    const all = Object.entries(app.mem.when).filter(e => app.ALL[e[0]]);
+    for (let i = 0; i < all.length; i += 300) c.send({ pid: j.pid, name: j.name, saw: Object.fromEntries(all.slice(i, i + 300).map(([k, t]) => [hash(k), Math.floor(t / 60000)])) });
+  }
+
   function hear(c, d) {
     const r = room(); if (!r || !d || typeof d.pid !== "string" || d.pid.length > 40) return;
+    if (d.saw && typeof d.saw === "object") learn(d.saw);
     const id = "p" + d.pid; let p = r.players[id], changed = false;
     if (d.bye) { if (p) { delete r.players[id]; conns.delete(id); changed = true; } }
     else {
@@ -115,6 +143,9 @@ const Party = (() => {
     if (changed) { app.save(); tell(); if (onStage) drawHost(); } else if (c.open) c.send(state());
   }
 
+  const quip = () => { const L = app.LOBBY; $("lobjoke").textContent = L[Math.floor(Math.random() * L.length)]; };
+  setInterval(() => { if (app && !$("lobby").hidden) quip(); }, 8000);
+
   function drawHost() {
     if (playing()) return;                  // don't interrupt the host's own questions
     const r = room(), { CATS, esc } = app, ps = players(); app.paint("mix");
@@ -125,7 +156,7 @@ const Party = (() => {
       const url = location.origin + location.pathname;
       $("how").innerHTML = status ? esc(status) : `Point your phone camera at the square, or go to <b>${esc((location.host + location.pathname).replace(/\/(index\.html)?$/, ""))}</b> and tap "Join with a code".`;
       if (opened && window.qrcode && $("qr").dataset.c !== r.code) { const q = qrcode(0, "M"); q.addData(url + "#" + r.code); q.make(); $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 8 }); $("qr").dataset.c = r.code; }
-      $("qr").hidden = !opened;
+      $("qr").hidden = !opened; if (!$("lobjoke").textContent) quip();
       $("who").innerHTML = ps.length ? ps.map(p => { const t = (app.mem.totals || {})["n" + p.name.toLowerCase()]; return `<span>${esc(p.name)}${t && t.wins ? `<small>${wins(t.wins)}</small>` : ""}</span>`; }).join("") : "<em>Nobody yet. Somebody go find Grandpa's glasses.</em>";
       $("meform").hidden = r.mode === "big"; $("mename").hidden = !!r.me; if (!$("mename").value && app.mem.name) $("mename").value = app.mem.name;
       $("mebtn").textContent = r.me ? "Sit this one out" : "I'm playing too";
@@ -147,7 +178,7 @@ const Party = (() => {
     $("brag").textContent = !a ? "" : b && a.score === b.score ? `Tied with ${b.name}, but ${a.name} was faster.` : ps.length > 2 ? `Bragging rights till next Christmas. ${last.name} has dish duty.` : "Bragging rights till next Christmas.";
     lanes($("ranks"), ps, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.id === mine ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${p.score}<i> of ${n}</i></span></div>`, 6, 16);
     const my = (ps.find(p => p.id === mine) || {}).name;
-    lanes($("totals"), all, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.name === my ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${wins(p.wins)}<small>${p.pts} right</small></span></div>`, 6, 16);
+    lanes($("totals"), all, totalRow(all, my), 6, 16);
     $("hostbtns").hidden = !host; $("phonenote").hidden = host;
   }
 
@@ -182,7 +213,7 @@ const Party = (() => {
     if (conn) { try { conn.close(); } catch (e) {} conn = null; }
     const call = () => {
       const c = conn = peer.connect(PRE + j.code, { serialization: "json", reliable: true }); if (!c) return;
-      c.on("open", () => { if (c === conn) say(); });
+      c.on("open", () => { if (c === conn) { say(); if (join()) sendSeen(c, join()); } });
       c.on("data", d => { if (c === conn) take(d); });
       c.on("error", () => {});
     };
@@ -254,7 +285,7 @@ const Party = (() => {
   function setup(a) {
     app = a;
     $("joinform").onsubmit = submit; $("jback").onclick = () => app.home();
-    $("race").onclick = () => { const r = room(); r.phase = "play"; r.t = Date.now(); if (!r.me) for (const k of r.keys) app.mem.seen[k] = (app.mem.seen[k] || 0) + 1; app.save(); tell(); if (r.me) app.startRound(r.cat, r.keys, r.gid); else drawHost(); };
+    $("race").onclick = () => { const r = room(); r.keys = app.pick(r.cat, r.keys.length); r.phase = "play"; r.t = Date.now(); r.keys.forEach(app.saw); app.save(); tell(); if (r.me) app.startRound(r.cat, r.keys, r.gid); else drawHost(); };
     $("meform").onsubmit = e => {
       e.preventDefault(); const r = room(), name = $("mename").value.trim().slice(0, 12);
       if (r.me) sitOut(); else if (!name) return $("mename").focus(); else { app.mem.name = name; addMe(name); $("mename").blur(); }
