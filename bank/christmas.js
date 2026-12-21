@@ -1,7 +1,9 @@
 // Christmas movies. The FIRST answer in each list is the right one (the app shuffles them).
 // Format: ["question", ["right", "wrong", "wrong", "wrong"], "funny line shown after"]
+// A line with just a "title" shows that title over every question under it, until the next one. "" turns it off.
 BANK.christmas = [
 // ---- Christmas Vacation ----
+"Christmas Vacation",
 ["What does Clark get instead of a Christmas bonus?", ["A jelly of the month membership", "A fruitcake and a handshake", "A gift card to the gas station", "A signed photo of his boss"], "The gift that keeps on giving the whole year."],
 ["What was Clark planning to buy with his bonus?", ["A swimming pool", "A new station wagon", "A bigger chainsaw", "A trip back to Walley World"], "He already put the money down. Classic Clark."],
 ["What does Cousin Eddie show up in?", ["A rusty old RV", "A taxi", "A horse trailer", "A borrowed school bus"], "Parked right out front, where all the neighbors can enjoy it."],
@@ -25,6 +27,7 @@ BANK.christmas = [
 ["What does Eddie dump in the storm drain in his robe?", ["The RV's toilet tank", "Old motor oil", "Leftover eggnog", "The dry turkey"], "Merry Christmas to the whole neighborhood."],
 ["What song does Aunt Bethany start singing at the end?", ["The Star-Spangled Banner", "Jingle Bells", "Silent Night", "Happy Birthday"], "Wrong holiday, right spirit."],
 // ---- It's a Wonderful Life ----
+"It's a Wonderful Life",
 ["Who is the main character in It's a Wonderful Life?", ["George Bailey", "George Jetson", "Clark Griswold", "Bob Cratchit"], "The richest man in town."],
 ["What is the name of George Bailey's angel?", ["Clarence", "Gabriel", "Michael", "Earl"], "Angel, second class. He's working on it."],
 ["What happens every time a bell rings?", ["An angel gets its wings", "Supper's ready", "School lets out", "Santa loses a button"], "So quit complaining about the bell ringers at Kroger."],
@@ -39,6 +42,7 @@ BANK.christmas = [
 ["How do George's friends save him at the end?", ["They all chip in money", "They call the police", "They sneak him out of town", "They win the lottery"], "That's what neighbors are for."],
 ["What was Mary's job if George was never born?", ["Librarian", "Nurse", "Waitress", "Mayor"], "The movie acts like that's the worst fate there is."],
 // ---- A Christmas Story ----
+"A Christmas Story",
 ["What does Ralphie want for Christmas?", ["A Red Ryder BB gun", "A new sled", "A puppy", "A football"], "He only mentioned it about four hundred times."],
 ["What does everybody warn Ralphie about the BB gun?", ["He'll shoot his eye out", "He'll break a window", "He'll scare the dog", "He'll get coal next year"], "To be fair, he came pretty close."],
 ["What is the Old Man's famous \"major award\"?", ["A leg lamp", "A bowling trophy", "A new car", "A golden shoe"], "Nothing says classy like fishnet in the front window."],
@@ -53,6 +57,7 @@ BANK.christmas = [
 ["How does Ralphie leave Santa's lap?", ["A boot sends him down the slide", "He walks off politely", "He faints", "His mom carries him"], "Customer service was different back then."],
 ["What does the Old Man fight with in the basement?", ["The furnace", "A raccoon", "The washing machine", "A spider"], "He invented whole new words down there."],
 // ---- Home Alone ----
+"Home Alone",
 ["Who gets left home alone?", ["Kevin", "Ralphie", "Rusty", "Buzz"], "They counted heads. They counted wrong."],
 ["Where was Kevin's family flying for Christmas?", ["Paris", "Hawaii", "London", "Myrtle Beach"], "Myrtle Beach and they could've turned the car around."],
 ["What do the burglars in Home Alone call themselves?", ["The Wet Bandits", "The Sticky Boys", "The Night Crawlers", "The Grinch Gang"], "They leave the water running. Monsters."],
@@ -64,8 +69,10 @@ BANK.christmas = [
 ["What does Kevin do to Marv's bare feet?", ["Puts ornaments on the floor", "Ties his toes together", "Tickles them", "Hides his shoes"], "Almost as bad as stepping on a Lego."],
 ["Who gives Kevin's mom a ride home?", ["A polka band", "A snowplow driver", "Santa", "A pizza guy"], "All night in a truck with polka. That's a mother's love."],
 ["Who is the scary neighbor who turns out to be nice?", ["Old Man Marley", "Old Man Potter", "Mr. Wilson", "Cousin Eddie"], "Lesson: be nice to the guy with the snow shovel."],
+"Home Alone 2",
 ["What city is Kevin lost in for Home Alone 2?", ["New York City", "Chicago", "Los Angeles", "Pittsburgh"], "Twice. They lost the same kid twice."],
 // ---- more Christmas Vacation ----
+"Christmas Vacation",
 ["What are Clark and Ellen's kids named?", ["Rusty and Audrey", "Kevin and Buzz", "Ralphie and Randy", "Todd and Margo"], "They look different in every movie. Nobody brings it up."],
 ["What is Clark's wife's name?", ["Ellen", "Catherine", "Margo", "Mary"], "Patron saint of not saying \"I told you so.\""],
 ["What did Clark invent at his job?", ["A coating for cereal", "A better light bulb", "Self-cutting trees", "Eggnog"], "It keeps your flakes crunchy. Allegedly."],
@@ -75,6 +82,7 @@ BANK.christmas = [
 ["Who comes crashing in at the end of Christmas Vacation?", ["A SWAT team", "The fire department", "Carolers", "The gas company"], "Still not the worst guests that week."],
 ["What breaks the fancy neighbors' stereo?", ["Ice from Clark's gutter", "A baseball", "The squirrel", "A flying turkey"], "And why is the carpet all wet, Todd?"],
 // ---- more It's a Wonderful Life ----
+"It's a Wonderful Life",
 ["What is the town called if George was never born?", ["Pottersville", "Baileyburg", "Gloomtown", "Clarence City"], "Subtle guy, that Potter."],
 ["Who does George Bailey marry?", ["Mary", "Violet", "Ellen", "Zuzu"], "She threw one rock and got everything she wished for."],
 ["What keeps coming loose at George's house?", ["The knob on the staircase", "The front door", "The kitchen sink", "The chimney"], "Every dad in the room just felt that."],
@@ -82,6 +90,7 @@ BANK.christmas = [
 ["How did young George save his little brother?", ["Pulled him out of icy water", "Caught him off a roof", "Chased off a bear", "Found him in the woods"], "Then never let him forget it, we hope."],
 ["What book does Clarence give George?", ["Tom Sawyer", "The Bible", "A Christmas Carol", "A phone book"], "Angel, second class. Gift giver, first class."],
 // ---- more A Christmas Story ----
+"A Christmas Story",
 ["What is Ralphie's little brother's name?", ["Randy", "Rusty", "Flick", "Fuller"], "Lives under the kitchen sink when things get tense."],
 ["What is the bully's name in A Christmas Story?", ["Scut Farkus", "Biff Tannen", "Nelson Muntz", "Buzz McCallister"], "With a name like that, what else was he going to be?"],
 ["What color were the bully's eyes, according to Ralphie?", ["Yellow", "Red", "Black", "Green"], "So help him, yellow eyes."],
@@ -91,6 +100,7 @@ BANK.christmas = [
 ["What does Ralphie blame for breaking his glasses?", ["An icicle", "A bird", "Randy", "A snowball"], "Lying to Mom on Christmas. Bold."],
 ["What was Ralphie helping his dad do when he said the bad word?", ["Change a flat tire", "Fix the furnace", "Cut down a tree", "Shovel snow"], "He learned it from the best."],
 // ---- more Home Alone ----
+"Home Alone",
 ["What is Kevin's last name?", ["McCallister", "McDonald", "Griswold", "Bailey"], "Say it like his mom does on the airplane."],
 ["How does Kevin make the burglars think there's a party?", ["Mannequins and cardboard cutouts", "Loud barking dogs", "Calling all his friends", "A smoke machine"], "Better turnout than most of our parties."],
 ["What does Kevin use to scare off the pizza guy?", ["An old gangster movie", "A scary mask", "A big dog", "Fireworks"], "Keep the change."],
@@ -99,15 +109,21 @@ BANK.christmas = [
 ["After the plastic wrap and glue, what covers Harry?", ["Feathers", "Glitter", "Flour", "Snow"], "Somebody owes that house a new pillow."],
 ["What does Kevin accidentally steal from the store?", ["A toothbrush", "A candy bar", "A turkey", "A sled"], "The dentist would've let it slide."],
 // ---- the rest of the tape collection ----
+"Elf",
 ["What does Buddy the Elf put on spaghetti?", ["Maple syrup", "Ketchup", "Ranch", "Cranberry sauce"], "Vermont approves. Italy has concerns."],
 ["Which is NOT one of the elves' four main food groups?", ["Vegetables", "Candy", "Candy canes", "Syrup"], "Same food pyramid as Grandma's coffee table."],
+"",
 ["What is the name of the Grinch's dog?", ["Max", "Snots", "Rudolph", "Buddy"], "The real hero. No pay, no benefits."],
 ["How many sizes did the Grinch's heart grow?", ["Three", "Two", "Ten", "One"], "Our pants did the same thing this week."],
+"Rudolph the Red-Nosed Reindeer",
 ["What does Hermey the elf want to be?", ["A dentist", "A doctor", "A reindeer", "A lawyer"], "At the North Pole, with all that candy? He'll be rich."],
+"",
 ["What brings Frosty the Snowman to life?", ["An old silk hat", "A carrot nose", "A Christmas wish", "Lightning"], "Check your closet before you donate anything."],
 ["In A Charlie Brown Christmas, who wins the decorating contest?", ["Snoopy", "Lucy", "Linus", "Schroeder"], "Beat by his own dog."],
 ["In The Santa Clause, how does Tim Allen become Santa?", ["He puts on the suit", "He wins a raffle", "He loses a bet", "He applies online"], "Always read the fine print."],
+"Rudolph the Red-Nosed Reindeer",
 ["What does Yukon Cornelius lick to find silver and gold?", ["His pickaxe", "The snow", "His sled", "An icicle"], "Flick could've used the warning."],
+"",
 ["In The Polar Express, what does the boy get from Santa's sleigh?", ["A bell", "A train set", "A puppy", "Hot chocolate"], "If you can't hear it, try turning up your hearing aid."],
 ["In Muppet Christmas Carol, who plays Bob Cratchit?", ["Kermit the Frog", "Fozzie Bear", "Gonzo", "Miss Piggy"], "Underpaid, overworked, and green."],
 ];

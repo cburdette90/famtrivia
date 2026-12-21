@@ -34,6 +34,8 @@ After the password, pick one:
 
 For the races, the screen shows a 4 digit code and a QR code. Everybody scans it (or opens the site and taps **Join with a code**), puts in a name, and gets the same questions. Ties go to the faster player. Players don't need the password, just the code.
 
+Each phone is one player. Scanning or joining again puts you back in the same spot. If somebody joins with a name that's already in (like the same person in a different browser), it asks "Is that you?" Yes takes over the old spot, no asks for a different name.
+
 The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and clear it. Use the same name every round. The leader wears the crown.
 
 Keep the browser that started the game open the whole time. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
@@ -48,7 +50,9 @@ Questions are in `bank/`, one file per category. Each line is:
 
 `["question", ["right answer", "wrong", "wrong", "wrong"], "funny line shown after"]`
 
-The first answer is always the right one. The app shuffles them on screen. To use a new emoji in a picture puzzle, it also needs an entry in `bank/pics.js`. Map questions end with `"map:WV"` (the state to light up).
+The first answer is always the right one. The app shuffles them on screen. To use a new emoji in a picture puzzle, it also needs an entry in `bank/pics.js`. A line in the Christmas or TV file with just a title, like `"Home Alone",`, shows that title over every question under it until the next title. `"",` turns it off. Leave it off if the title gives away the answer.
+
+Map questions end with `"map:WV"` (the state to light up).
 
 The one-liners on the front page and the join screen are the `JOKES` and `LOBBY` lists in `index.html`. The leaderboard comments are `JABS` and `REIGN` in `party.js`.
 

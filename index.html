@@ -175,13 +175,20 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 .bulbs .now::after{background:#fff;animation:tw 1.2s infinite}
 #q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.1);text-align:center;overflow:hidden}
 #q h2{font-size:calc(var(--u)*5.4*var(--fit,1));line-height:1.1;max-width:17em}
+/* which category (and which movie or show) this question is from */
+.kind{flex:none;max-width:100%;display:flex;align-items:center;gap:calc(var(--u)*1.2);background:var(--on);color:var(--bg);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*2.4) calc(var(--u)*.6) calc(var(--u)*.7);text-align:left}
+.kind svg{flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);background:var(--bg);border-radius:calc(var(--u)*1.1);padding:calc(var(--u)*.5)}
+.kind b{display:block;font:400 calc(var(--u)*3.1)/1.05 var(--big)}.kind span{display:block;font-weight:700;font-size:calc(var(--u)*2.5);line-height:1.15}
 #pic{display:flex;gap:calc(var(--u)*2.4);background:var(--cream);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*3)}
-#pic svg{width:calc(var(--u)*9.4);height:calc(var(--u)*9.4);display:block}
-#q.p h2{font-size:calc(var(--u)*3.4)}
+#pic svg{width:calc(var(--u)*9.4*var(--fit,1));height:calc(var(--u)*9.4*var(--fit,1));display:block}
+#q.p h2{font-size:calc(var(--u)*3.4*var(--fit,1))}
 /* map questions: big map on the left, answers stacked on the right */
 #usa{flex:1;min-height:0;width:100%}#usa svg{width:100%;height:100%;display:block}
 #usa path{fill:#5f9ea6;stroke:#0d454f;stroke-width:1.6;stroke-linejoin:round}#usa .hot{fill:var(--gold);stroke:#1c1a17;stroke-width:3}#usa circle{fill:none;stroke:var(--gold);stroke-width:6}#usa .hot.wee{stroke-width:1}
 @media(min-aspect-ratio:1/1){#game.map{grid-template-columns:minmax(0,1fr) calc(var(--u)*33);column-gap:calc(var(--u)*2.4)}#game.map>*{grid-column:1/-1}#game.map #q{grid-column:1;grid-row:3/5}#game.map #opts{grid-column:2;grid-row:3/5;grid-template-columns:minmax(0,1fr);align-content:center}#game.map #q h2{font-size:calc(var(--u)*3.8)}}
+/* wide screens: label and question share a line, so the picture or map gets the room */
+@media(min-aspect-ratio:1/1){#q.p,#game.map #q{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*1.1) calc(var(--u)*2.4)}#q.p{align-content:center}#q.p h2{font-size:calc(var(--u)*3.4)}#game.map #q{grid-template-rows:auto minmax(0,1fr)}#q #pic,#q #usa{order:3;grid-column:1/-1;justify-self:center}#game.map #q h2{font-size:calc(var(--u)*3.2);text-align:left}#usa{position:relative;height:100%}#usa svg{position:absolute;inset:0}}
+@media(min-aspect-ratio:1/1) and (max-height:500px){#quit{margin-block:-10px}#game{padding-block:12px 4px}}
 @media(max-aspect-ratio:1/1){#game.map #usa{flex:none;aspect-ratio:975/610}}
 #opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*1.2) calc(var(--u)*1.4)}
 .opt{display:flex;align-items:center;gap:calc(var(--u)*1.5);background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*1.4);min-height:calc(var(--u)*7.4);padding:calc(var(--u)*.5) calc(var(--u)*1.6);text-align:left;font-weight:700;font-size:calc(var(--u)*3.1);line-height:1.08;box-shadow:0 calc(var(--u)*.5) 0 #0000004d}
@@ -195,7 +202,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #say p{flex:1;font-size:calc(var(--u)*2.55);line-height:1.2}
 #say b{font:400 1.25em/1.1 var(--big);display:block}
 #say .go{flex:none}
-@media(max-aspect-ratio:1/1){#game{height:auto;min-height:100%;grid-template-rows:auto auto 1fr auto auto}#opts{grid-template-columns:minmax(0,1fr)}#q h2{font-size:calc(var(--u)*4.4)}#say{flex-wrap:wrap;min-height:calc(var(--u)*18)}#say p{flex-basis:100%}#pic svg{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5)}.opt{min-height:calc(var(--u)*7)}}
+@media(max-aspect-ratio:1/1){#game{height:auto;min-height:100%;grid-template-rows:auto auto 1fr auto auto}#opts{grid-template-columns:minmax(0,1fr)}#q h2{font-size:calc(var(--u)*4.4)}#say{flex-wrap:wrap;min-height:calc(var(--u)*18)}#say p{flex-basis:100%}#pic svg{width:calc(var(--u)*8.5*var(--fit,1));height:calc(var(--u)*8.5*var(--fit,1))}.opt{min-height:calc(var(--u)*7)}}
 </style>
 <section id="game" hidden>
   <div class="bar"><button class="quiet" id="quit">Quit</button><span id="where"></span><span id="tally"></span></div>
@@ -230,13 +237,14 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #join input{font:700 calc(var(--u)*4)/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;width:100%;padding:calc(var(--u)*.9) calc(var(--u)*1.6);border:0;border-radius:calc(var(--u)*1.2);background:var(--cream);color:var(--ink)}
 #jcode{letter-spacing:.3em}
 #jmsg{font-size:calc(var(--u)*2.5);min-height:2.6em;color:var(--gold);font-weight:700}
-#lobby{height:100%;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*30);grid-template-rows:auto minmax(0,1fr) auto;gap:calc(var(--u)*2) calc(var(--u)*4);padding-block:calc(var(--u)*3)}
+#lobby{height:100%;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*30);grid-template-rows:auto minmax(0,1fr) auto;gap:calc(var(--u)*1.6) calc(var(--u)*4);padding-block:calc(var(--u)*2)}
 #lobby .info{display:flex;flex-direction:column;gap:calc(var(--u)*1)}
 #lobby .info p{font-size:calc(var(--u)*2.5)}
 #lobcat{font-weight:700;color:var(--gold)}
-#code{font-size:calc(var(--u)*15);line-height:.95;letter-spacing:.06em}
+#code{font-size:calc(var(--u)*12);line-height:.95;letter-spacing:.06em}
 #lobby #lobjoke{font-weight:700;color:var(--gold);max-width:20em;min-height:2.6em}#how{max-width:22em;overflow-wrap:anywhere}
-#qr{background:#fff;border-radius:calc(var(--u)*1.6);overflow:hidden;width:calc(var(--u)*27);height:calc(var(--u)*27);justify-self:end}
+#qr{background:#fff;border-radius:calc(var(--u)*1.6);overflow:hidden;width:calc(var(--u)*24);height:calc(var(--u)*24)}
+#qrbox{justify-self:end;text-align:center;width:max-content;display:grid;justify-items:center;gap:calc(var(--u)*.6)}#qrbox p{font-size:calc(var(--u)*2.2);font-weight:700;line-height:1.2}
 #qr svg{width:100%;height:100%;display:block}
 #who{grid-column:1/-1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*2.7);overflow:auto}
 #who span{background:var(--cream);color:var(--ink);font-weight:700;border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*2);height:max-content}
@@ -275,39 +283,53 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #panels .c3 .rk{font-size:calc(var(--u)*1.5);gap:calc(var(--u)*.3);padding-inline:calc(var(--u)*.4)}
 #panels .c2 small,#panels .c3 small,#panels .c2 i,#panels .c3 i{display:none}
 #standlist.c2 .rk{font-size:calc(var(--u)*2.5)}#standlist.c3 .rk{font-size:calc(var(--u)*1.9)}#standlist.c3 small{display:none}
-#wait{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4);align-items:flex-start}
-#wait h2{font-size:calc(var(--u)*7)}#wait p{font-size:calc(var(--u)*3)}
-@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qr{justify-self:start}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board,#stand{height:auto}#panels{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#lanes,#ranks,#totals,#standlist{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
+#wait{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.4);text-align:center}
+#wait .go{align-self:center;white-space:normal}#wait h2{font-size:calc(var(--u)*5.4)}#wait>p{font-size:calc(var(--u)*2.7)}
+/* the big "stay put" sign on every screen where a player is just waiting */
+.stay{flex:none;background:var(--gold);color:var(--ink);border-radius:calc(var(--u)*2);padding:calc(var(--u)*2.4) calc(var(--u)*2);text-align:center;animation:stay 1.8s infinite}
+.stay b{display:block;font:400 calc(var(--u)*7.6)/1 var(--big);text-transform:uppercase;text-wrap:balance;color:#a11f2c}
+.stay span{display:block;font-weight:700;font-size:calc(var(--u)*3.4);line-height:1.2;margin-top:calc(var(--u)*1.2);text-wrap:balance}
+.stay.small{padding:calc(var(--u)*1.3) calc(var(--u)*2)}.stay.small b{font-size:calc(var(--u)*4.4)}.stay.small span{font-size:calc(var(--u)*2.5);margin-top:calc(var(--u)*.5)}
+@keyframes stay{50%{box-shadow:0 0 0 calc(var(--u)*.8) #ffcb3d59}}
+#waitleave,#boardleave{align-self:center;font-size:calc(var(--u)*1.8);opacity:.8}#waitleave{margin-top:calc(var(--u)*4)}
+#lobby .info .hostnote{font-weight:700;background:var(--gold);color:var(--ink);border-radius:calc(var(--u)*1);padding:calc(var(--u)*.8) calc(var(--u)*1.4)}
+#same{width:min(100%,calc(var(--u)*56));display:grid;gap:calc(var(--u)*2.4);text-align:center}#same p{font-size:calc(var(--u)*3.4);font-weight:700}
+#same button{font-size:calc(var(--u)*3);white-space:normal;padding-block:calc(var(--u)*1.6)}
+#join input:disabled{opacity:.6}
+@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qrbox{justify-self:center}#qr{width:calc(var(--u)*27);height:calc(var(--u)*27)}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board,#stand{height:auto}#panels{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#lanes,#ranks,#totals,#standlist{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
 </style>
 <section id="join" hidden><form id="joinform">
   <h2>Join the game</h2>
   <label>Game code<input id="jcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
   <label>Your name<input id="jname" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
   <p id="jmsg" aria-live="polite"></p>
-  <div class="two"><button class="go">I'm in</button><button class="quiet" type="button" id="jback">Back</button></div>
-</form></section>
+  <div class="two"><button class="go" id="joingo">I'm in</button><button class="quiet" type="button" id="jback">Back</button></div>
+</form>
+<div id="same" hidden><h2 id="sameh"></h2><p>Is that you?</p><button class="go" id="sameyes">Yes, that's me</button><button class="quiet" id="sameno">No, I'm somebody else</button></div></section>
 <section id="lobby" hidden>
-  <div class="info"><p id="lobcat"></p><div class="num" id="code"></div><p id="how"></p><p id="lobjoke"></p></div>
-  <div id="qr"></div>
+  <div class="info"><p id="lobcat"></p><div class="num" id="code"></div><p id="how"></p><p id="lobjoke"></p><p class="hostnote" id="lobnote" hidden>This phone runs the game. Don't exit this page or it stops for everybody.</p></div>
+  <div id="qrbox"><div id="qr"></div><p>Already in? Just wait.<br>Don't scan it again.</p></div>
   <div id="who" aria-live="polite"></div>
   <div class="two"><button class="go" id="race">Start</button><button class="quiet" id="lobback">Change category</button>
     <form id="meform"><input id="mename" aria-label="Your name" placeholder="Your name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="quiet" id="mebtn">I'm playing too</button></form></div>
 </section>
 <section id="track" hidden>
-  <h2 id="trackh"></h2><div id="lanes"></div>
+  <h2 id="trackh"></h2><div class="stay" id="tracknote" hidden><b>Don't exit this page!</b><span>This phone runs the game. Just wait. The winner pops up here by itself.</span></div><div id="lanes"></div>
   <div class="two"><button class="quiet" id="callit">Quit waiting, show the winner</button></div>
 </section>
 <section id="board" hidden>
   <h2 id="winner"></h2><p id="brag"></p>
+  <div class="stay small" id="phonenote"><b>Don't exit this page!</b><span>Just wait. The next round pops up here by itself.</span></div>
   <div id="panels"><div><h3>This round</h3><div id="ranks"></div></div><div><h3>Leaderboard by wins</h3><div id="totals"></div></div></div>
   <div class="two" id="hostbtns"><button class="go" id="rematch">Another round</button><button class="quiet" id="alldone">All done</button></div>
-  <div class="two" id="phonenote"><span>Stay put for the next round.</span><button class="quiet" id="boardleave">Leave</button></div>
+  <button class="quiet" id="boardleave">Quit the game</button>
 </section>
 <section id="stand" hidden>
   <h2 id="standh"></h2><p id="standp"></p><div id="standlist"></div>
   <div class="two"><button class="go" id="standback">Back</button><button class="quiet" id="standclear">Clear it</button></div>
 </section>
-<section id="wait" hidden><h2 id="waith"></h2><p id="waitp" aria-live="polite"></p><button class="quiet" id="waitleave">Leave</button></section>
+<section id="wait" hidden><h2 id="waith"></h2><div class="stay"><b id="stayh"></b><span id="stayp"></span></div><p id="waitp" aria-live="polite"></p>
+  <button class="go" id="here" hidden>Play on this page</button><button class="quiet" id="waitleave">Quit the game</button></section>
 
 <script>const BANK = {};</script>
 <script src="bank/password.js"></script>
@@ -326,7 +348,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/sayings.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="party.js?v=5"></script>
+<script src="party.js?v=6"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -385,10 +407,11 @@ if (mem.seen) { for (const k in mem.seen) mem.when[k] = mem.when[k] || 1; delete
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
 
 const ALL = {};                       // key -> question
-for (const c of Object.keys(BANK)) for (const r of BANK[c]) {
+for (const c of Object.keys(BANK)) { let from = ""; for (const r of BANK[c]) {
+  if (typeof r === "string") { from = r; continue; }   // a title row: the movie or show the next questions are about
   const k = r[3] ? r[3] + r[1][0] : r[0];
-  ALL[k] = { k, cat: c, q: r[0], o: r[1], e: r[2], pic: r[3] };
-}
+  ALL[k] = { k, cat: c, q: r[0], o: r[1], e: r[2], pic: r[3], from };
+} }
 
 // ---------- drawing ----------
 const segs = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map(x => x.segment) : Array.from(s);
@@ -492,13 +515,13 @@ let asked = Date.now();
 function ask() {
   const r = mem.round, q = ALL[r.keys[r.i]], done = r.pick !== null, right = r.res.filter(x => x === 1).length;
   paint(r.cat === "mix" ? q.cat : r.cat); show("game");
-  $("where").textContent = `${CATS[q.cat].name}: ${r.i + 1} of ${r.keys.length}`;
+  $("where").textContent = `Question ${r.i + 1} of ${r.keys.length}`;
   $("quit").textContent = r.party ? "Leave" : "Quit";
   $("tally").textContent = `${right} right`;
   bulbs($("bulbs"), r, r.i);
   const box = $("q"), map = q.pic && q.pic.startsWith("map:"); box.className = q.pic && !map ? "p" : ""; $("game").classList.toggle("map", !!map); box.style.setProperty("--fit", 1);
-  box.innerHTML = map ? `<h2>${esc(q.q)}</h2><div id="usa" role="img" aria-label="Map of the United States with one state lit up">${usa(q.pic.slice(4))}</div>` : q.pic ? `<div id="pic" role="img" aria-label="Picture puzzle">${picture(q.pic)}</div><h2>${esc(q.q)}</h2>` : `<h2>${esc(q.q)}</h2>`;
-  for (let f = 1; f > .5 && box.scrollHeight > box.clientHeight + 1; f -= .06) box.style.setProperty("--fit", f);
+  const kind = `<div class="kind"><svg viewBox="0 0 100 100" aria-hidden="true">${CATS[q.cat].art}</svg><p><b>${esc(CATS[q.cat].name)}</b>${q.from ? `<span>${esc(q.from)}</span>` : ""}</p></div>`;
+  box.innerHTML = kind + (map ? `<h2>${esc(q.q)}</h2><div id="usa" role="img" aria-label="Map of the United States with one state lit up">${usa(q.pic.slice(4))}</div>` : q.pic ? `<div id="pic" role="img" aria-label="Picture puzzle">${picture(q.pic)}</div><h2>${esc(q.q)}</h2>` : `<h2>${esc(q.q)}</h2>`);
   $("opts").innerHTML = r.order.map((oi, n) => {
     const cls = done ? (oi === 0 ? "yes" : oi === r.pick ? "no" : "") : "";
     const mark = cls === "yes" ? "\u2713" : cls === "no" ? "\u2717" : "ABCD"[n];
@@ -510,6 +533,8 @@ function ask() {
     $("next").onclick = next; $("next").focus({ preventScroll: true });
     if (innerHeight > innerWidth) $("next").scrollIntoView({ block: "end" });
   } else $("say").innerHTML = "";
+  // shrink the question last, once the answers have taken their space
+  for (let f = 1; f > .4 && (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1); f -= .06) box.style.setProperty("--fit", f);
 }
 
 function answer(oi) {

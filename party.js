@@ -35,7 +35,7 @@ const Party = (() => {
     if (r.mode !== m.mode) { r.mode = m.mode; if (m.mode === "big") sitOut(); else if (m.name) addMe(m.name); }
     Object.assign(m.room, { t: Date.now(), gid: Date.now(), phase: "lobby", cat, keys });
     for (const p of players()) Object.assign(p, { done: 0, score: 0, ms: 0, over: false });
-    app.save(); onStage = true; listen(); drawHost(); tell(); stayAwake();
+    app.save(); onStage = true; pin(); listen(); drawHost(); tell(); stayAwake();
   }
 
   function freeName(name, id) {
@@ -122,18 +122,31 @@ const Party = (() => {
     for (let i = 0; i < all.length; i += 300) c.send({ pid: j.pid, name: j.name, saw: Object.fromEntries(all.slice(i, i + 300).map(([k, t]) => [hash(k), Math.floor(t / 60000)])) });
   }
 
+  // One phone = one player. Each phone keeps the same id for good, so joining twice lands in the same spot.
+  // A name that's already in gets asked "Is that you?" (same person, different browser). Yes = take over that spot.
+  const bump = c => { if (!c) return; c.old = true; if (c.open) c.send({ phase: "moved" }); };
   function hear(c, d) {
     const r = room(); if (!r || !d || typeof d.pid !== "string" || d.pid.length > 40) return;
     if (d.saw && typeof d.saw === "object") learn(d.saw);
-    const id = "p" + d.pid; let p = r.players[id], changed = false;
+    if (c.old) return bump(c);              // a leftover page. The player is on another one now.
+    const id = "p" + d.pid, gone = r.gone = r.gone || {}; let p = r.players[id], changed = false;
     if (d.bye) { if (p) { delete r.players[id]; conns.delete(id); changed = true; } }
     else {
-      conns.set(id, c);
+      const typed = String(d.name || "").trim().slice(0, 12) || "Mystery guest";
       if (!p) {
-        if (players().length >= 24) return;
-        const name = freeName(String(d.name || "").trim().slice(0, 12) || "Mystery guest", id);
-        p = r.players[id] = { id, name, done: 0, score: 0, ms: 0, over: false }; changed = true;
-      }
+        const twin = players().find(x => x.name.toLowerCase() === typed.toLowerCase());
+        if (twin && d.claim && twin.id !== ME) {
+          bump(conns.get(twin.id)); conns.delete(twin.id); delete r.players[twin.id]; gone[twin.id] = 1;
+          p = r.players[id] = Object.assign({}, twin, { id, typed });
+        } else if (gone[id] && d.was) return bump(c);
+        else if (twin && !d.was) return void (c.open && c.send({ phase: "taken", name: twin.name, host: twin.id === ME }));
+        else {
+          if (players().length >= 24) return;
+          p = r.players[id] = { id, name: freeName(typed, id), typed, done: 0, score: 0, ms: 0, over: false };
+        }
+        delete gone[id]; changed = true;
+      } else if (!d.was && p.typed !== typed) { p.typed = typed; p.name = freeName(typed, id); changed = true; }   // came back with a new name
+      const before = conns.get(id); if (before !== c) { bump(before); conns.set(id, c); }
       if (d.gid === r.gid && r.phase === "play") {
         const done = clamp(d.done, 0, r.keys.length), score = clamp(d.score, 0, done), over = !!d.over && done === r.keys.length;
         if (done !== p.done || score !== p.score || over !== p.over) { Object.assign(p, { done, score, over, ms: clamp(d.ms, 0, 1e9) }); changed = true; }
@@ -155,6 +168,7 @@ const Party = (() => {
       $("code").textContent = opened && !status ? r.code : "....";
       const url = location.origin + location.pathname;
       $("how").innerHTML = status ? esc(status) : `Point your phone camera at the square, or go to <b>${esc((location.host + location.pathname).replace(/\/(index\.html)?$/, ""))}</b> and tap "Join with a code".`;
+      $("lobnote").hidden = r.mode === "big";
       if (opened && window.qrcode && $("qr").dataset.c !== r.code) { const q = qrcode(0, "M"); q.addData(url + "#" + r.code); q.make(); $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 8 }); $("qr").dataset.c = r.code; }
       $("qr").hidden = !opened; if (!$("lobjoke").textContent) quip();
       $("who").innerHTML = ps.length ? ps.map(p => { const t = (app.mem.totals || {})["n" + p.name.toLowerCase()]; return `<span>${esc(p.name)}${t && t.wins ? `<small>${wins(t.wins)}</small>` : ""}</span>`; }).join("") : "<em>Nobody yet. Somebody go find Grandpa's glasses.</em>";
@@ -164,7 +178,7 @@ const Party = (() => {
     } else if (r.phase === "play") {
       app.show("track");
       const left = ps.filter(p => !p.over);
-      const q = myRound();
+      const q = myRound(); $("tracknote").hidden = r.mode === "big";
       $("trackh").textContent = q ? `You got ${q.res.filter(x => x === 1).length} of ${r.keys.length}. Keep a straight face.` : left.length === 1 && ps.length > 1 ? `Everybody's waiting on ${left[0].name}.` : "And they're off!";
       lanes($("lanes"), ps, p => `<div class="lane ${p.over ? "fin" : ""}"><b>${esc(p.name)}</b><div><i style="width:${p.done / r.keys.length * 100}%"></i></div><span>${p.over ? "Done!" : p.done + " of " + r.keys.length}</span></div>`);
     } else board(ps, r.keys.length, r.me ? ME : null, true, totals());
@@ -179,7 +193,7 @@ const Party = (() => {
     lanes($("ranks"), ps, (p, i) => `<div class="rk ${i ? "" : "first"} ${p.id === mine ? "me" : ""}"><em>${i + 1}</em><b>${esc(p.name)}</b><span>${p.score}<i> of ${n}</i></span></div>`, 6, 16);
     const my = (ps.find(p => p.id === mine) || {}).name;
     lanes($("totals"), all, totalRow(all, my), 6, 16);
-    $("hostbtns").hidden = !host; $("phonenote").hidden = host;
+    $("hostbtns").hidden = !host; $("phonenote").hidden = $("boardleave").hidden = host;
   }
 
   function close() {
@@ -190,23 +204,49 @@ const Party = (() => {
   }
 
   // ================= phone side =================
+  const TAB = "famtrivia-tab", tab = Math.random().toString(36).slice(2);
+  let moved = false;                        // true once this player is on some other page. This one goes quiet.
   let conn = null, last = 0, got = null, lost = false, dialed = 0, shown = "";
   const join = () => app.mem.join;
 
+  // the phone's back button (or a stray swipe) shouldn't knock anybody out of a game
+  function pin() { try { if (!(history.state && history.state.stay)) history.pushState({ stay: 1 }, ""); } catch (e) {} }
+  // while it's connecting, the button is off so nobody can tap it five times
+  function busy(on) { $("joingo").disabled = $("jcode").disabled = $("jname").disabled = on; $("joingo").textContent = on ? "Getting you in..." : "I'm in"; }
   function form(code) {
+    busy(false); $("joinform").hidden = false; $("same").hidden = true;
     app.paint("mix"); app.show("join"); $("jcode").value = code || ""; $("jname").value = app.mem.name || ""; $("jmsg").textContent = "";
     $(code ? "jname" : "jcode").focus({ preventScroll: true });
   }
   function submit(e) {
-    e.preventDefault();
+    e.preventDefault(); if ($("joingo").disabled) return;
     const code = $("jcode").value.replace(/\D/g, ""), name = $("jname").value.trim().slice(0, 12);
     if (code.length !== 4) return void ($("jmsg").textContent = "The code is 4 numbers. Ask whoever started the game.");
     if (!name) return void ($("jmsg").textContent = "We need a name so we know who to make fun of.");
     const m = app.mem; m.name = name; m.round = null;
-    m.join = { code, name, pid: Math.random().toString(36).slice(2) + Date.now().toString(36), t: Date.now(), ok: false };
-    app.save(); $("jmsg").textContent = "Knocking on the door..."; enter();
+    m.join = { code, name, pid: m.pid = m.pid || Math.random().toString(36).slice(2) + Date.now().toString(36), t: Date.now(), ok: false };
+    app.save(); busy(true); $("jmsg").textContent = "Just wait. Don't tap anything. This takes a few seconds."; enter();
   }
-  function enter() { got = null; shown = ""; last = dialed = Date.now(); dial(); clearInterval(timer); timer = setInterval(beat, 2000); stayAwake(); }
+  // that name is already in the game
+  function taken(d) {
+    stop(); const name = String(d.name).slice(0, 18);
+    if (d.host) return fail(`${name} is the one running the game. Pick a different name.`);
+    form(join().code); $("joinform").hidden = true; $("same").hidden = false; $("sameh").textContent = `${name} is already in the game.`;
+  }
+  function claim(yes) {
+    if (!join()) return form("");
+    if (!yes) { fail("Then add your last initial so we can tell you two apart."); return $("jname").focus(); }
+    join().claim = true; app.save(); form(join().code); busy(true); $("jmsg").textContent = "Just wait. Putting you back in your spot."; enter();
+  }
+  // same player, two pages open: only the newest one plays
+  function retire() { if (moved || !join()) return; moved = true; stop(); wait(); }
+  function takeBack() {
+    const KEY = "famtrivia-v1";
+    try { const m = JSON.parse(localStorage.getItem(KEY)); m.join = m.join || join(); m.join.claim = true; localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
+    location.reload();
+  }
+  const elsewhere = () => { try { return !!join() && timer !== null && localStorage.getItem(TAB) !== tab; } catch (e) { return false; } };
+  function enter() { try { localStorage.setItem(TAB, tab); } catch (e) {} pin(); got = null; shown = ""; last = dialed = Date.now(); dial(); clearInterval(timer); timer = setInterval(beat, 2000); stayAwake(); }
   function dial() {
     const j = join(); if (!j) return; dialed = Date.now();
     if (!window.Peer) return fail("Phone mode didn't load. Refresh and try again.");
@@ -230,7 +270,7 @@ const Party = (() => {
   function fail(msg) { stop(); app.mem.join = null; app.save(); form($("jcode").value); $("jmsg").textContent = msg; }
   function stop() { clearInterval(timer); timer = null; const p = peer; peer = null; conn = null; if (p) setTimeout(() => p.destroy(), 300); }
   function beat() {
-    if (!join()) return;
+    if (!join() || moved) return;
     if (conn && conn.open) say();
     const quiet = Date.now() - last;
     if (join().ok && conn && !conn.open && Date.now() - dialed > 4000) dial();
@@ -242,17 +282,20 @@ const Party = (() => {
     if (room()) return sayHost();
     const j = join(), r = app.mem.round; if (!j || !conn || !conn.open) return;
     const mine = r && r.party ? { gid: r.party, done: r.res.length, score: r.res.filter(x => x === 1).length, ms: r.ms || 0, over: !!r.over } : {};
-    conn.send(Object.assign({ pid: j.pid, name: j.name }, mine));
+    conn.send(Object.assign({ pid: j.pid, name: j.name, was: !!j.ok, claim: !!j.claim }, mine));
   }
   function take(d) {
-    if (!d || !join() || !["lobby", "play", "end", "closed"].includes(d.phase)) return;
+    if (!d || !join() || moved) return;
+    if (d.phase === "moved") return retire();
+    if (d.phase === "taken") return taken(d);
+    if (!["lobby", "play", "end", "closed"].includes(d.phase)) return;
     last = Date.now(); const j = join(), m = app.mem;
-    if (!j.ok) { j.ok = true; j.t = last; app.save(); }
+    if (!j.ok || j.claim) { j.ok = true; j.claim = false; j.t = last; app.save(); }
     if (d.phase === "closed") { stop(); m.join = m.round = null; app.save(); app.home(); $("joke").textContent = "That's a wrap. Thanks for playing! Now go help with the dishes."; return; }
     got = { phase: d.phase, gid: d.gid, n: clamp(d.n, 0, 240), players: (Array.isArray(d.players) ? d.players : []).slice(0, 24).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 18), score: clamp(p.score, 0, 240), ms: clamp(p.ms, 0, 1e9), over: !!p.over })),
       totals: (Array.isArray(d.totals) ? d.totals : []).slice(0, 40).map(p => ({ name: String(p.name).slice(0, 18), wins: clamp(p.wins, 0, 999), pts: clamp(p.pts, 0, 99999) })) };
     const r = m.round, me = "p" + j.pid;
-    if (d.phase === "play" && (!r || r.party !== d.gid)) {
+    if (d.phase === "play" && (!r || r.party !== d.gid) && !(got.players.find(p => p.id === me) || {}).over) {
       const keys = (Array.isArray(d.keys) ? d.keys : []).filter(k => app.ALL[k]);
       if (keys.length && keys.length === got.n) return app.startRound(d.cat in app.CATS ? d.cat : "mix", keys, d.gid);
     }
@@ -263,20 +306,28 @@ const Party = (() => {
   }
   function wait() {
     const j = join(), r = app.mem.round; app.paint("mix"); app.show("wait");
-    const others = got ? got.players.filter(p => p.id !== "p" + j.pid) : [];
-    if (r && r.over) {
+    const me = "p" + j.pid, others = got ? got.players.filter(p => p.id !== me) : [], mine = got && got.phase === "play" && got.players.find(p => p.id === me && p.over);
+    $("here").hidden = !moved; $("waitleave").hidden = moved; $("stayh").textContent = "Don't exit this page!";
+    if (moved) {
+      $("waith").textContent = `You're already in, ${j.name}.`; $("stayh").textContent = "Close this page";
+      $("stayp").textContent = "Your game is open on another page. Go back to that one."; $("waitp").textContent = "Can't find it? No problem.";
+      return;
+    }
+    if (r && r.over || mine) {
       const slow = others.filter(p => !p.over);
-      $("waith").textContent = `You got ${r.res.filter(x => x === 1).length} of ${r.keys.length}`;
+      $("waith").textContent = r ? `You got ${r.res.filter(x => x === 1).length} of ${r.keys.length}` : `You got ${mine.score} of ${got.n}`;
+      $("stayp").textContent = "Just wait. The winner pops up here by itself.";
       $("waitp").textContent = slow.length ? `Keep a straight face. Still playing: ${names(slow)}.` : "Adding it all up...";
     } else {
       $("waith").textContent = `You're in, ${j.name}!`;
-      $("waitp").textContent = (others.length ? `Also here: ${names(others)}. ` : "") + "Hang tight. It starts when Christopher says so.";
+      $("stayp").textContent = "Just wait. The game starts here by itself.";
+      $("waitp").textContent = "You're all set. Don't scan or join again." + (others.length ? ` Also here: ${names(others)}.` : "");
     }
-    if (lost) $("waitp").textContent = "Lost the game for a second. Hang on, trying again...";
+    if (lost) $("waitp").textContent = "Lost the signal for a second. Don't touch anything. It's hooking back up by itself.";
   }
   function done() { if (room()) { sayHost(); drawHost(); } else { shown = ""; say(); wait(); } }
   function leave(b) {
-    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; const t = b.textContent; b.textContent = "Sure?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = t; }, 3000); return; }
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; const t = b.textContent; b.textContent = "Tap again to quit"; setTimeout(() => { b.dataset.sure = ""; b.textContent = t; }, 3000); return; }
     if (room()) { sitOut(); if (!players().length) { onStage = false; app.save(); return app.cats(); } finishIfDone(); app.save(); tell(); return drawHost(); }
     if (conn && conn.open) conn.send({ pid: join().pid, bye: 1 });
     stop(); app.mem.join = app.mem.round = null; app.save(); app.home();
@@ -284,7 +335,10 @@ const Party = (() => {
 
   function setup(a) {
     app = a;
-    $("joinform").onsubmit = submit; $("jback").onclick = () => app.home();
+    $("joinform").onsubmit = submit; $("jback").onclick = () => { if (join()) { if (conn && conn.open) conn.send({ pid: join().pid, bye: 1 }); stop(); app.mem.join = null; app.save(); } app.home(); };
+    $("sameyes").onclick = () => claim(true); $("sameno").onclick = () => claim(false); $("here").onclick = takeBack;
+    addEventListener("popstate", () => { if (room() || join()) pin(); });
+    addEventListener("storage", e => { if (e.key === TAB && elsewhere()) retire(); });
     $("race").onclick = () => { const r = room(); r.keys = app.pick(r.cat, r.keys.length); r.phase = "play"; r.t = Date.now(); r.keys.forEach(app.saw); app.save(); tell(); if (r.me) app.startRound(r.cat, r.keys, r.gid); else drawHost(); };
     $("meform").onsubmit = e => {
       e.preventDefault(); const r = room(), name = $("mename").value.trim().slice(0, 12);
@@ -303,8 +357,8 @@ const Party = (() => {
       if (!room()) return; if (document.visibilityState !== "visible") { away = Date.now(); return; }
       if (peer && (peer.disconnected || Date.now() - away > 10000)) { const old = peer; peer = null; conns.clear(); old.destroy(); listen(); if (onStage) drawHost(); }
     });
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !(room() || join())) return; stayAwake(); if (join()) { beat(); if (!conn || !conn.open) dial(); } });
-    addEventListener("hashchange", () => { const c = linkCode(); if (c && !room()) form(c); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !(room() || join()) || moved) return; if (elsewhere()) return retire(); stayAwake(); if (join()) { beat(); if (!conn || !conn.open) dial(); } });
+    addEventListener("hashchange", () => { const c = linkCode(); if (c && !room() && !(join() && join().code === c)) form(c); });
   }
   const linkCode = () => (location.hash.match(/^#(\d{4})$/) || [])[1];
   // after a refresh: get back in the game you were in
