@@ -140,13 +140,13 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <style>
 #menu{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*2.4)}
 #menu header{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
-#menu h2{font-size:calc(var(--u)*5.2)}
+#menu h2{font-size:calc(var(--u)*5.2);margin-right:auto}
 #menu>div{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.8)}
 #menu .tile b{margin-bottom:calc(var(--u)*.8)}
-@media(max-aspect-ratio:1/1){#menu{height:auto}#menu>div{grid-template-rows:none;grid-auto-rows:minmax(calc(var(--u)*19),auto)}#menu h2{font-size:calc(var(--u)*4.6)}#menu [data-m=phones]{order:-1}}
+@media(max-aspect-ratio:1/1){#menu{height:auto}#menu>div{grid-template-rows:none;grid-auto-rows:minmax(calc(var(--u)*19),auto)}#menu header{flex-wrap:wrap}#menu h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#menu [data-m=phones]{order:-1}}
 </style>
 <section id="menu" hidden>
-  <header><h2>How are we playing?</h2><button class="quiet" id="menuHome">Home</button></header>
+  <header><h2>How are we playing?</h2><button class="quiet" id="wipe">Clear all data</button><button class="quiet" id="menuHome">Home</button></header>
   <div>
     <button class="tile" data-m="big" style="--c:#a11f2c;--t:#fff6e3"><div><b>Big screen race</b><span>Got the laptop or TV? It runs the race, crowns the winners and keeps the leaderboard. Everybody answers on their phone.</span></div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 78h32l5 10H29Z" fill="#10211c"/><rect x="4" y="14" width="92" height="64" rx="7" fill="#10211c"/><rect x="10" y="20" width="80" height="52" rx="3" fill="#86d8ff"/><path d="M36 28h28v10c0 12-6 18-14 18s-14-6-14-18Z" fill="#ffcb3d"/><path d="M50 28h14v10c0 12-6 18-14 18Z" fill="#e0a21f"/><path d="M36 31h-8c0 10 4 14 10 15M64 31h8c0 10-4 14-10 15" fill="none" stroke="#ffcb3d" stroke-width="4"/><path d="M47 55h6v7h8v5H39v-5h8Z" fill="#b97f12"/></svg></button>
     <button class="tile" data-m="phones" style="--c:#23527f;--t:#fff6e3"><div><b>Phones only</b><span>Forgot the laptop? This phone starts the race and plays in it too.</span></div><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-9 36 52)"><rect x="16" y="14" width="40" height="74" rx="8" fill="#10211c"/><rect x="20" y="21" width="32" height="57" rx="2" fill="#f2b632"/><path d="M25 30h22M25 37h14" stroke="#10211c" stroke-width="4" stroke-linecap="round"/><rect x="24" y="47" width="24" height="10" rx="3" fill="#fff6e3"/><rect x="24" y="61" width="24" height="10" rx="3" fill="#62c487"/></g><g transform="rotate(10 70 56)"><rect x="54" y="26" width="34" height="62" rx="7" fill="#10211c"/><rect x="58" y="32" width="26" height="47" rx="2" fill="#ff7a6b"/><path d="m71 42 4 8 9 1-7 6 2 9-8-5-8 5 2-9-6-6 8-1Z" fill="#fff6e3"/></g></svg></button>
@@ -326,7 +326,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 </section>
 <section id="stand" hidden>
   <h2 id="standh"></h2><p id="standp"></p><div id="standlist"></div>
-  <div class="two"><button class="go" id="standback">Back</button><button class="quiet" id="standclear">Clear it</button></div>
+  <div class="two"><button class="go" id="standback">Back</button><button class="quiet" id="standclear">Clear the wins</button></div>
 </section>
 <section id="wait" hidden><h2 id="waith"></h2><div class="stay"><b id="stayh"></b><span id="stayp"></span></div><p id="waitp" aria-live="polite"></p>
   <button class="go" id="here" hidden>Play on this page</button><button class="quiet" id="waitleave">Quit the game</button></section>
@@ -348,7 +348,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/sayings.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="party.js?v=6"></script>
+<script src="party.js?v=7"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -400,7 +400,9 @@ const AWW = ["So close!", "Bless your heart.", "Nope, but we still love you.", "
 const GLOW = ["#ffd34d", "#ff7a6b", "#8fe39a", "#86d8ff"];
 
 // ---------- saved stuff (which questions you've seen, round size, round in progress) ----------
-const KEY = "famtrivia-v1";
+// To wipe every device clean (wins, seen questions, names), bump KEY and put the old one in the removeItem line.
+const KEY = "famtrivia-v2";
+try { localStorage.removeItem("famtrivia-v1"); } catch (e) {}
 let mem = { when: {}, size: 10, mode: "tv", totals: {}, round: null, room: null, join: null };
 try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 if (mem.seen) { for (const k in mem.seen) mem.when[k] = mem.when[k] || 1; delete mem.seen; }   // older saves only kept a count
@@ -572,6 +574,14 @@ $("other").onclick = cats;
 $("quit").onclick = e => mem.round && mem.round.party ? Party.leave(e.currentTarget) : cats();
 $("joinbtn").onclick = () => Party.form("");
 $("menu").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mem.mode = b.dataset.m; cats(); } };
+// wipes the wins, the seen questions and the saved name on this device. Two taps so nobody does it by accident.
+let sure = 0;
+$("wipe").onclick = () => {
+  const say = (t, ms) => { $("wipe").textContent = t; clearTimeout(sure); sure = setTimeout(() => { sure = 0; $("wipe").textContent = "Clear all data"; }, ms); };
+  if ($("wipe").textContent !== "Sure? Tap to erase it all") return say("Sure? Tap to erase it all", 4000);
+  // fresh = when it was wiped, so phones can't hand back the list of questions from before
+  Object.assign(mem, { when: {}, totals: {}, races: 0, name: "", size: 10, fresh: Date.now() }); save(); say("All clean!", 2500);
+};
 $("menuHome").onclick = home; $("toMenu").onclick = menu; $("toStand").onclick = () => Party.standings();
 $("toHome").onclick = home; $("again").onclick = () => begin(mem.round.cat);
 const full = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch (e) {} };
@@ -598,7 +608,7 @@ $("pines").innerHTML = [[1530, 790, 1.5], [1480, 720, .8], [1585, 700, .7]].map(
   $("lights").innerHTML = pts.map(([x, y], i) => `<circle class="tw ${"abc"[i % 3]}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="5.5" fill="${GLOW[i % 4]}"/>`).join(""); }
 
 // pick up where you left off after a refresh
-Party.setup({ mem, save, show, paint, CATS, ALL, esc, home, cats, startRound, pick, saw, LOBBY });
+Party.setup({ KEY, mem, save, show, paint, CATS, ALL, esc, home, cats, startRound, pick, saw, LOBBY });
 const back = Party.resume(), r = mem.round;
 if (back !== true) { if (r && r.keys && r.keys.every(k => ALL[k]) && (back === "round" || !r.party)) { r.over ? finish() : ask(); } else home(); }
 if (document.fonts) document.fonts.ready.then(() => { if (!$("game").hidden) ask(); });

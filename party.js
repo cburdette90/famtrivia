@@ -114,7 +114,7 @@ const Party = (() => {
   let codes = null;
   function learn(saw) {
     codes = codes || new Map(Object.keys(app.ALL).map(k => [hash(k), k])); const w = app.mem.when, now = Date.now();
-    for (const [h, t] of Object.entries(saw).slice(0, 400)) { const k = codes.get(h), at = Math.min(now, clamp(t, 0, 1e9) * 60000 || 1); if (k && at > (w[k] || 0)) w[k] = at; }
+    for (const [h, t] of Object.entries(saw).slice(0, 400)) { const k = codes.get(h), at = Math.min(now, clamp(t, 0, 1e9) * 60000 || 1); if (k && at > (w[k] || 0) && at > (app.mem.fresh || 0)) w[k] = at; }
     app.save();
   }
   function sendSeen(c, j) {
@@ -241,7 +241,7 @@ const Party = (() => {
   // same player, two pages open: only the newest one plays
   function retire() { if (moved || !join()) return; moved = true; stop(); wait(); }
   function takeBack() {
-    const KEY = "famtrivia-v1";
+    const KEY = app.KEY;
     try { const m = JSON.parse(localStorage.getItem(KEY)); m.join = m.join || join(); m.join.claim = true; localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
     location.reload();
   }
@@ -348,7 +348,7 @@ const Party = (() => {
     $("callit").onclick = () => { endRound(); app.save(); tell(); drawHost(); };
     $("rematch").onclick = $("lobback").onclick = () => { onStage = false; app.cats(); };
     $("standback").onclick = () => app.cats();
-    $("standclear").onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure? Wipe it"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Clear it"; }, 3000); return; } app.mem.totals = {}; app.mem.races = 0; app.save(); if (room()) tell(); standings(); };
+    $("standclear").onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure? Wipe it"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Clear the wins"; }, 3000); return; } app.mem.totals = {}; app.mem.races = 0; app.save(); if (room()) tell(); standings(); };
     $("alldone").onclick = () => app.home();
     $("waitleave").onclick = $("boardleave").onclick = e => leave(e.currentTarget);
     // a host phone that was locked or in another app loses its hookup, so make a fresh one with the same code

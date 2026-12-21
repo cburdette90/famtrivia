@@ -36,7 +36,7 @@ For the races, the screen shows a 4 digit code and a QR code. Everybody scans it
 
 Each phone is one player. Scanning or joining again puts you back in the same spot. If somebody joins with a name that's already in (like the same person in a different browser), it asks "Is that you?" Yes takes over the old spot, no asks for a different name.
 
-The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and clear it. Use the same name every round. The leader wears the crown.
+The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and tap **Clear the wins**. To wipe everything on that device (wins, seen questions, saved name), use **Clear all data** on the "How are we playing?" screen. Use the same name every round. The leader wears the crown.
 
 Keep the browser that started the game open the whole time. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
 
