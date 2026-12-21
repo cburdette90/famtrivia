@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Family Trivia</title>
-<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, 90s and 2000s country, states and capitals on a US map, math, or grade school science, then answer questions in very large type. It can also run as a race on phones: one screen shows a code, everyone joins and plays the same questions, and a running leaderboard tracks the winners. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
+<meta name="claude:search" content="Family Trivia, a big-screen multiple choice quiz game made for casting to a TV. Pick Christmas movies, West Virginia history, name that movie, 90s and 2000s country, states and capitals on a US map, math, grade school science, classic TV, slogans, or finish the saying, then answer questions in very large type. It can also run as a race on phones: one screen shows a code, everyone joins and plays the same questions, and a running leaderboard tracks the winners. A password screen keeps anyone from starting early. Each right answer lights a bulb on a string of Christmas lights. A family game night trivia app.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f3d47">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -134,7 +134,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #tiles .tile b{grid-column:1/-1;font-size:calc(var(--u)*3.7);margin:0}
 #tiles .tile span{align-self:start;font-size:calc(var(--u)*2.1);line-height:1.16}#tiles .tile svg{align-self:end}
 .tile u{display:table;text-decoration:none;font-weight:700;background:var(--gold);color:var(--ink);border-radius:99px;padding:0 .7em;margin-bottom:.3em;white-space:nowrap}
-@media(min-aspect-ratio:1/1){#cats{gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.6) calc(var(--u)*3)}#cats h2{font-size:calc(var(--u)*4.6)}#tiles{gap:calc(var(--u)*1.4)}#tiles .tile{grid-template-columns:minmax(0,1fr) calc(var(--u)*7.4);gap:calc(var(--u)*.6) calc(var(--u)*1);padding:calc(var(--u)*1.1) calc(var(--u)*1.5)}#tiles .tile b{font-size:calc(var(--u)*3);white-space:nowrap}}
+@media(min-aspect-ratio:1/1){#cats{gap:calc(var(--u)*.9);padding:calc(var(--u)*1.2) calc(var(--u)*3)}#cats h2{font-size:calc(var(--u)*4.4)}#tiles{gap:calc(var(--u)*1.1) calc(var(--u)*1.4)}#tiles .tile{grid-template-columns:minmax(0,1fr) calc(var(--u)*5.4);gap:calc(var(--u)*.3) calc(var(--u)*1);padding:calc(var(--u)*.9) calc(var(--u)*1.5)}#tiles .tile span{font-size:calc(var(--u)*1.95)}#tiles .tile u{margin-bottom:.1em}#tiles .tile b{font-size:calc(var(--u)*3);white-space:nowrap}}
 @media(max-aspect-ratio:1/1){#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#toStand{margin-left:0}}
 </style>
 <style>
@@ -321,6 +321,9 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/states.js"></script>
 <script src="bank/math.js"></script>
 <script src="bank/science.js"></script>
+<script src="bank/tv.js"></script>
+<script src="bank/slogans.js"></script>
+<script src="bank/sayings.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="party.js?v=5"></script>
@@ -358,6 +361,15 @@ const CATS = {
   science: { name: "Science", joke: "Grade school stuff. You had this once.", c: "#8a2a5b", t: "#fff6e3", b: "#8a2a5b", bt: "#fff6e3",
     v: ["Perfect! Blue ribbon at the science fair.", "Great job. Your teacher would cry a little.", "Not bad. You were passing notes for the other half.", "Your volcano did not go off."],
     art: '<path d="M38 8h24v28l24 44q6 13-8 13H22q-14 0-8-13l24-44Z" fill="#fff6e3"/><path d="M30 58h40l12 23q3 6-4 6H22q-7 0-4-6Z" fill="#62c487"/><rect x="33" y="5" width="34" height="8" rx="4" fill="#10211c"/><g fill="#fff6e3"><circle cx="42" cy="73" r="5"/><circle cx="58" cy="67" r="4"/><circle cx="62" cy="79" r="3"/></g><circle cx="50" cy="47" r="4" fill="#62c487"/>' },
+  tv: { name: "Classic TV", joke: "This one's for the old people.", c: "#6a4322", t: "#fff6e3", b: "#6a4322", bt: "#fff6e3",
+    v: ["Perfect! You remember when there were three channels.", "Very good. You were the remote control, weren't you?", "Not bad. You must've fallen asleep in the recliner.", "Too young or too tired? Go ask Grandma."],
+    art: '<path d="M50 28 30 6M50 28 72 8" stroke="#fff6e3" stroke-width="4" stroke-linecap="round"/><rect x="8" y="26" width="84" height="58" rx="9" fill="#d9a06a"/><rect x="16" y="34" width="52" height="42" rx="10" fill="#10211c"/><path d="M24 42q8-4 18-3" stroke="#86d8ff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="80" cy="43" r="6" fill="#fff6e3"/><circle cx="80" cy="59" r="6" fill="#ffcb3d"/><path d="m24 84-5 11M76 84l5 11" stroke="#d9a06a" stroke-width="5" stroke-linecap="round"/>' },
+  slogans: { name: "Logos & slogans", joke: "All those commercials finally pay off.", c: "#3b4a9c", t: "#fff6e3", b: "#3b4a9c", bt: "#fff6e3",
+    v: ["Perfect! You've been sold everything.", "Great job. Your brain is mostly jingles.", "Not bad. You must've had cable with no ads.", "Did you leave the room for every commercial?"],
+    art: '<path d="M10 40h18l44-24v62L28 58H10Z" fill="#ffcb3d"/><path d="M10 49h62v29L28 58H10Z" fill="#e0a21f"/><path d="M18 58h16l6 30H26Z" fill="#fff6e3"/><path d="M81 32l10-7M83 47h13M81 62l10 7" stroke="#fff6e3" stroke-width="5" stroke-linecap="round"/>' },
+  sayings: { name: "Finish the saying", joke: "Like Mamaw used to say.", c: "#4f5f1e", t: "#fff6e3", b: "#4f5f1e", bt: "#fff6e3",
+    v: ["Perfect! Finer than frog hair.", "Well, slap my knee. That was good.", "Fair to middlin'.", "Bless your heart."],
+    art: '<path d="M14 10h72q9 0 9 9v38q0 9-9 9H48L28 86V66H14q-9 0-9-9V19q0-9 9-9Z" fill="#fff6e3"/><path d="M18 28h62M18 43h30" stroke="#4f5f1e" stroke-width="6" stroke-linecap="round"/><path d="M57 45h22" stroke="#d9403a" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 10"/>' },
   mix: { name: "All mixed up", c: "#0f3d47", t: "#fff6e3", b: "#0f3d47", bt: "#fff6e3",
     v: ["Perfect! Retire now. It's all downhill from here.", "Very impressive. Christopher may have to make these harder.", "Respectable. You may stay for dessert.", "That's okay. You're here for the food anyway."] }
 };
@@ -525,7 +537,7 @@ function finish() {
 
 // ---------- buttons and keys ----------
 const tile = (k, name, joke, c, t, art, tag) => `<button class="tile" ${k === "mix" ? 'id="mix"' : ""} data-c="${k}" style="--c:${c};--t:${t}"><b>${esc(name)}</b><span>${tag ? `<u>${esc(tag)}</u>` : ""}${esc(joke)}</span><svg viewBox="0 0 100 100" aria-hidden="true">${art}</svg></button>`;
-$("tiles").innerHTML = ["christmas", "wv", "movies", "country", "states", "math", "science", "adult"].map(k => { const c = CATS[k]; return tile(k, c.name, c.joke, c.c, c.t, c.art, c.tag); }).join("")
+$("tiles").innerHTML = ["christmas", "wv", "movies", "country", "states", "math", "science", "tv", "slogans", "sayings", "adult"].map(k => { const c = CATS[k]; return tile(k, c.name, c.joke, c.c, c.t, c.art, c.tag); }).join("")
   + tile("mix", "Mix it all up", "All the family ones in one pot.", "#fff6e3", "#1c1a17", '<g transform="rotate(-10 34 40)"><rect x="12" y="14" width="40" height="52" rx="6" fill="#a11f2c"/><path d="m32 28 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#ffcb3d"/></g><g transform="rotate(9 68 46)"><rect x="50" y="16" width="40" height="52" rx="6" fill="#23527f"/><circle cx="70" cy="42" r="11" fill="#fff6e3"/></g><g><rect x="30" y="40" width="40" height="52" rx="6" fill="#f2b632"/><path d="M42 58q0-9 8-9t8 8q0 5-5 8-3 2-3 6" fill="none" stroke="#1c1a17" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="81" r="3.800" fill="#1c1a17"/></g>'.replace("3.800", "3.8"));
 $("tiles").onclick = e => { const b = e.target.closest("[data-c]"); if (b) begin(b.dataset.c); };
 $("sizes").onclick = e => { const b = e.target.closest("[data-n]"); if (b) { mem.size = +b.dataset.n; cats(); } };

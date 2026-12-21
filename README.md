@@ -2,7 +2,7 @@
 
 Brought to you by Christopher. A big-screen trivia game for the family, made to cast to the TV.
 
-880 multiple choice questions. 100 each:
+1,180 multiple choice questions. 100 each:
 
 - Christmas movies (mostly Christmas Vacation)
 - West Virginia history
@@ -10,6 +10,9 @@ Brought to you by Christopher. A big-screen trivia game for the family, made to 
 - 90s & 2000s country
 - Math (the basics, plus some PEMDAS)
 - Grade school science
+- Classic TV
+- Logos & slogans
+- Finish the saying (Appalachian and plain old ones)
 
 States & capitals has 140: 50 where the map lights up a state and you name it, 50 capitals, and 40 odds and ends.
 
