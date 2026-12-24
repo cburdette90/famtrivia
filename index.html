@@ -401,8 +401,8 @@ const GLOW = ["#ffd34d", "#ff7a6b", "#8fe39a", "#86d8ff"];
 
 // ---------- saved stuff (which questions you've seen, round size, round in progress) ----------
 // To wipe every device clean (wins, seen questions, names), bump KEY and put the old one in the removeItem line.
-const KEY = "famtrivia-v2";
-try { localStorage.removeItem("famtrivia-v1"); } catch (e) {}
+const KEY = "famtrivia-v3";
+try { ["famtrivia-v1", "famtrivia-v2"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 let mem = { when: {}, size: 10, mode: "tv", totals: {}, round: null, room: null, join: null };
 try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 if (mem.seen) { for (const k in mem.seen) mem.when[k] = mem.when[k] || 1; delete mem.seen; }   // older saves only kept a count
