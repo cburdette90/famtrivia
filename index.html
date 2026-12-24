@@ -128,14 +128,14 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 .tile svg{width:100%;display:block}
 #foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*2.2)}
 .chips{display:flex;gap:calc(var(--u)*1)}
-#cats h2{margin-right:auto}
+#cats h2{margin-right:auto}#cats h2 small{display:block;font:700 calc(var(--u)*2.1)/1.25 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--gold);margin-top:.2em}
 .chips .on{background:var(--cream);color:var(--ink);font-weight:700}
 #tiles .tile{grid-template-columns:minmax(0,1fr) calc(var(--u)*9);grid-template-rows:auto 1fr;gap:calc(var(--u)*.8) calc(var(--u)*1);padding:calc(var(--u)*1.5) calc(var(--u)*1.8)}
 #tiles .tile b{grid-column:1/-1;font-size:calc(var(--u)*3.7);margin:0}
 #tiles .tile span{align-self:start;font-size:calc(var(--u)*2.1);line-height:1.16}#tiles .tile svg{align-self:end}
 .tile u{display:table;text-decoration:none;font-weight:700;background:var(--gold);color:var(--ink);border-radius:99px;padding:0 .7em;margin-bottom:.3em;white-space:nowrap}
 @media(min-aspect-ratio:1/1){#cats{gap:calc(var(--u)*.9);padding:calc(var(--u)*1.2) calc(var(--u)*3)}#cats h2{font-size:calc(var(--u)*4.4)}#tiles{gap:calc(var(--u)*1.1) calc(var(--u)*1.4)}#tiles .tile{grid-template-columns:minmax(0,1fr) calc(var(--u)*5.4);gap:calc(var(--u)*.3) calc(var(--u)*1);padding:calc(var(--u)*.9) calc(var(--u)*1.5)}#tiles .tile span{font-size:calc(var(--u)*1.95)}#tiles .tile u{margin-bottom:.1em}#tiles .tile b{font-size:calc(var(--u)*3);white-space:nowrap}}
-@media(max-aspect-ratio:1/1){#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#toStand{margin-left:0}}
+@media(max-aspect-ratio:1/1){#cats header{gap:calc(var(--u)*1)}#cats header .quiet{padding-inline:calc(var(--u)*1)}#cats{height:auto}#tiles{grid-template-columns:minmax(0,1fr)}#cats header{flex-wrap:wrap}#cats h2{font-size:calc(var(--u)*4.6);flex:1 0 100%}#toStand{margin-left:0}}
 </style>
 <style>
 #menu{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding-block:calc(var(--u)*2.4)}
@@ -154,7 +154,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
   </div>
 </section>
 <section id="cats" hidden>
-  <header><h2>Pick a category</h2><button class="quiet" id="toStand">Leaderboard</button><button class="quiet" id="toMenu">Change mode</button><button class="quiet" id="toHome">Home</button></header>
+  <header><h2 id="cath">Pick a category</h2><button class="quiet" id="toStand">Leaderboard</button><button class="quiet" id="toMenu">Change mode</button><button class="quiet" id="toHome">Home</button></header>
   <div id="tiles"></div>
   <div id="foot">
     <span>Questions per round</span><div id="sizes" class="chips"></div>
@@ -273,7 +273,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #ranks,#totals{align-content:start;gap:calc(var(--u)*.7) calc(var(--u)*1)}
 .rk small,#who small{font-size:.72em;font-weight:400;opacity:.85;margin-left:.6em}.rk i{font-style:normal;font-weight:400}
 #board>p{font-size:calc(var(--u)*2.7);text-align:center}
-#board .two{justify-content:center}
+#board .two{justify-content:center}#board .go{font-size:calc(var(--u)*3)}
 .rk{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:calc(var(--u)*1.6);align-items:center;background:#ffffff1f;border-radius:calc(var(--u)*1.2);padding-inline:calc(var(--u)*1.6) calc(var(--u)*2.4);font-size:calc(var(--u)*2.9);font-weight:700}
 .rk em svg{display:block;width:1.45em;margin:0 auto;transform:rotate(-8deg)}.rk u{display:block;text-decoration:none;font-weight:400;font-size:.62em;line-height:1.15;opacity:.9;overflow:hidden;text-overflow:ellipsis}.c2 .rk u,.c3 .rk u{display:none}.rk em{font:400 1.15em/1 var(--big);text-align:center}.rk span{white-space:nowrap}
 .rk.first{background:var(--gold);color:var(--ink)}
@@ -296,7 +296,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 #same{width:min(100%,calc(var(--u)*56));display:grid;gap:calc(var(--u)*2.4);text-align:center}#same p{font-size:calc(var(--u)*3.4);font-weight:700}
 #same button{font-size:calc(var(--u)*3);white-space:normal;padding-block:calc(var(--u)*1.6)}
 #join input:disabled{opacity:.6}
-@media(max-aspect-ratio:1/1){#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qrbox{justify-self:center}#qr{width:calc(var(--u)*27);height:calc(var(--u)*27)}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board,#stand{height:auto}#panels{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#lanes,#ranks,#totals,#standlist{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
+@media(max-aspect-ratio:1/1){#lobby.again #qrbox{order:1}#lobby.again #lobjoke{display:none}#lobby{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#qrbox{justify-self:center}#qr{width:calc(var(--u)*27);height:calc(var(--u)*27)}#meform{order:-1;flex:1 0 100%;margin:0}#mename{flex:1;font-size:calc(var(--u)*2.6)}#meform .quiet{font-size:calc(var(--u)*2.3)}#track,#board,#stand{height:auto}#panels{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#lanes,#ranks,#totals,#standlist{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:minmax(calc(var(--u)*6.4),auto);align-content:start}#join form{align-self:start;padding-top:calc(var(--u)*5)}}
 </style>
 <section id="join" hidden><form id="joinform">
   <h2>Join the game</h2>
@@ -321,7 +321,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
   <h2 id="winner"></h2><p id="brag"></p>
   <div class="stay small" id="phonenote"><b>Don't exit this page!</b><span>Just wait. The next round pops up here by itself.</span></div>
   <div id="panels"><div><h3>This round</h3><div id="ranks"></div></div><div><h3>Leaderboard by wins</h3><div id="totals"></div></div></div>
-  <div class="two" id="hostbtns"><button class="go" id="rematch">Another round</button><button class="quiet" id="alldone">All done</button></div>
+  <div class="two" id="hostbtns"><button class="go" id="rematch">New category</button><button class="go" id="samecat">Same category</button><button class="quiet" id="alldone">End game</button></div>
   <button class="quiet" id="boardleave">Quit the game</button>
 </section>
 <section id="stand" hidden>
@@ -348,7 +348,7 @@ section{min-height:100%;padding:calc(var(--u)*3.2) calc(var(--u)*4.5);position:r
 <script src="bank/sayings.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="party.js?v=7"></script>
+<script src="party.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -483,6 +483,10 @@ function menu() { mem.round = null; save(); paint("mix"); show("menu"); }
 function cats() {
   mem.round = null; save(); paint("mix"); show("cats");
   $("toStand").hidden = mem.mode === "tv";
+  // a phone race is still going: same code, so say so, and don't let a stray tap on Home end it
+  const live = mem.room && mem.mode !== "tv";
+  $("cath").innerHTML = live ? `Pick the next category<small>Same code. Nobody has to rejoin.</small>` : "Pick a category";
+  $("toHome").textContent = live ? "End game" : "Home"; $("toHome").dataset.sure = "";
   $("sizes").innerHTML = [[5, "5"], [10, "10"], [20, "20"], [60, "60"]].map(([n, l]) => `<button class="quiet ${mem.size === n ? "on" : ""}" data-n="${n}" aria-pressed="${mem.size === n}">${l}</button>`).join("");
 }
 
@@ -582,8 +586,8 @@ $("wipe").onclick = () => {
   // fresh = when it was wiped, so phones can't hand back the list of questions from before
   Object.assign(mem, { when: {}, totals: {}, races: 0, name: "", size: 10, fresh: Date.now() }); save(); say("All clean!", 2500);
 };
-$("menuHome").onclick = home; $("toMenu").onclick = menu; $("toStand").onclick = () => Party.standings();
-$("toHome").onclick = home; $("again").onclick = () => begin(mem.round.cat);
+$("menuHome").onclick = $("toHome").onclick = e => { const b = e.currentTarget; mem.room ? Party.twice(b, "Sure? Tap to end it", home) : home(); }; $("toMenu").onclick = menu; $("toStand").onclick = () => Party.standings();
+$("again").onclick = () => begin(mem.round.cat);
 const full = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); } catch (e) {} };
 $("full").onclick = full; if (!document.documentElement.requestFullscreen) $("full").hidden = true;
 addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
@@ -608,7 +612,7 @@ $("pines").innerHTML = [[1530, 790, 1.5], [1480, 720, .8], [1585, 700, .7]].map(
   $("lights").innerHTML = pts.map(([x, y], i) => `<circle class="tw ${"abc"[i % 3]}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="5.5" fill="${GLOW[i % 4]}"/>`).join(""); }
 
 // pick up where you left off after a refresh
-Party.setup({ KEY, mem, save, show, paint, CATS, ALL, esc, home, cats, startRound, pick, saw, LOBBY });
+Party.setup({ KEY, mem, save, show, paint, CATS, ALL, esc, home, cats, begin, startRound, pick, saw, LOBBY });
 const back = Party.resume(), r = mem.round;
 if (back !== true) { if (r && r.keys && r.keys.every(k => ALL[k]) && (back === "round" || !r.party)) { r.over ? finish() : ask(); } else home(); }
 if (document.fonts) document.fonts.ready.then(() => { if (!$("game").hidden) ask(); });

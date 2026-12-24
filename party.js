@@ -33,6 +33,8 @@ const Party = (() => {
     for (const p of players()) { const c = conns.get(p.id); if (p.id !== ME && !(c && c.open)) delete r.players[p.id]; }
     // big screen: this device only runs the game. Phones only: this phone plays too.
     if (r.mode !== m.mode) { r.mode = m.mode; if (m.mode === "big") sitOut(); else if (m.name) addMe(m.name); }
+    // the host left or sat out the last round: back in for this one
+    else if (m.mode !== "big" && !r.me && m.name && r.phase !== "lobby") addMe(m.name);
     Object.assign(m.room, { t: Date.now(), gid: Date.now(), phase: "lobby", cat, keys });
     for (const p of players()) Object.assign(p, { done: 0, score: 0, ms: 0, over: false });
     app.save(); onStage = true; pin(); listen(); drawHost(); tell(); stayAwake();
@@ -163,7 +165,7 @@ const Party = (() => {
     if (playing()) return;                  // don't interrupt the host's own questions
     const r = room(), { CATS, esc } = app, ps = players(); app.paint("mix");
     if (r.phase === "lobby") {
-      app.show("lobby");
+      app.show("lobby"); $("lobby").classList.toggle("again", !!r.counted);   // later rounds: Start goes above the QR code on a phone
       $("lobcat").textContent = `${CATS[r.cat].name}, ${r.keys.length} questions`;
       $("code").textContent = opened && !status ? r.code : "....";
       const url = location.origin + location.pathname;
@@ -326,8 +328,14 @@ const Party = (() => {
     if (lost) $("waitp").textContent = "Lost the signal for a second. Don't touch anything. It's hooking back up by itself.";
   }
   function done() { if (room()) { sayHost(); drawHost(); } else { shown = ""; say(); wait(); } }
-  function leave(b) {
-    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; const t = b.textContent; b.textContent = "Tap again to quit"; setTimeout(() => { b.dataset.sure = ""; b.textContent = t; }, 3000); return; }
+  // buttons that end things take two taps
+  function twice(b, ask, go) {
+    if (b.dataset.sure === "1") { b.dataset.sure = ""; clearTimeout(b.undo); b.textContent = b.was; return go(); }
+    b.dataset.sure = "1"; b.was = b.textContent; b.textContent = ask; clearTimeout(b.undo);
+    b.undo = setTimeout(() => { if (b.dataset.sure === "1") b.textContent = b.was; b.dataset.sure = ""; }, 3000);
+  }
+  const leave = b => twice(b, "Tap again to quit", quit);
+  function quit() {
     if (room()) { sitOut(); if (!players().length) { onStage = false; app.save(); return app.cats(); } finishIfDone(); app.save(); tell(); return drawHost(); }
     if (conn && conn.open) conn.send({ pid: join().pid, bye: 1 });
     stop(); app.mem.join = app.mem.round = null; app.save(); app.home();
@@ -349,7 +357,8 @@ const Party = (() => {
     $("rematch").onclick = $("lobback").onclick = () => { onStage = false; app.cats(); };
     $("standback").onclick = () => app.cats();
     $("standclear").onclick = e => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure? Wipe it"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Clear the wins"; }, 3000); return; } app.mem.totals = {}; app.mem.races = 0; app.save(); if (room()) tell(); standings(); };
-    $("alldone").onclick = () => app.home();
+    $("samecat").onclick = () => app.begin(room().cat);
+    $("alldone").onclick = e => twice(e.currentTarget, "Sure? Tap to end it", app.home);
     $("waitleave").onclick = $("boardleave").onclick = e => leave(e.currentTarget);
     // a host phone that was locked or in another app loses its hookup, so make a fresh one with the same code
     let away = 0;
@@ -373,5 +382,5 @@ const Party = (() => {
     m.join = null; if (code) { m.round = null; form(code); return true; }
     return false;
   }
-  return { setup, standings, open, close, form, resume, leave, done, say: () => say() };
+  return { setup, twice, standings, open, close, form, resume, leave, done, say: () => say() };
 })();

@@ -38,6 +38,8 @@ Each phone is one player. Scanning or joining again puts you back in the same sp
 
 The leaderboard counts wins first, then right answers. It's saved in the browser that runs the race, by name, until you open **Leaderboard** and tap **Clear the wins**. To wipe everything on that device (wins, seen questions, saved name), use **Clear all data** on the "How are we playing?" screen. Use the same name every round. The leader wears the crown.
 
+After a round, **New category** or **Same category** keeps the same code and everybody who joined. Only **End game** closes it.
+
 Keep the browser that started the game open the whole time. Phones connect through the free [PeerJS](https://peerjs.com) service, so it needs internet. House wifi works best.
 
 ## Password
